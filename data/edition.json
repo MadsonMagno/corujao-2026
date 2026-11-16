@@ -1,0 +1,25 @@
+{
+  "edicao": "Corujão 2026",
+  "subtitulo": "Glacon Arena",
+  "data": "2026-11-21",
+  "dataLabel": "21 de novembro de 2026",
+  "local": "Glacon Arena Taguatinga",
+  "formato": "3 séries MD3",
+  "participantes": 10,
+  "regras": {
+    "vitoria": 10,
+    "mvp": 20,
+    "bagre": -10,
+    "score": {
+      "kill": 3,
+      "assist": 2,
+      "death": -2,
+      "danoMil": 1,
+      "farmDez": 1,
+      "visao": 0.5,
+      "vitoria": 10
+    }
+  },
+  "camera": "bottom-right",
+  "social": ""
+}
