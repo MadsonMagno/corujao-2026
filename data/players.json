@@ -1,40 +1,40 @@
 [
   {
-    "id": "rodolfo",
-    "nome": "Rodolfo",
-    "nick": "Lady Gaga#Hair",
-    "foto": "assets/fotos/rodolfo.webp",
-    "rota": "SUPPORT",
-    "capitao": true,
-    "elo": "PLATINUM II",
-    "tier": "PLATINUM",
-    "rank": "II",
-    "pdl": 91,
-    "winrate": 50.4,
-    "wins": 615,
-    "losses": 605,
-    "nivel": 1184,
-    "iconId": 5919,
-    "icone": "assets/icones/5919.png",
-    "mmr": 2245.5,
+    "id": "arthur",
+    "nome": "Arthur",
+    "nick": "快速切割#2617",
+    "foto": "assets/fotos/arthur.webp",
+    "rota": "JUNGLE",
+    "capitao": false,
+    "elo": "EMERALD IV",
+    "tier": "EMERALD",
+    "rank": "IV",
+    "pdl": 0,
+    "winrate": 49.7,
+    "wins": 161,
+    "losses": 163,
+    "nivel": 312,
+    "iconId": 6229,
+    "icone": "assets/icones/6229.png",
+    "mmr": 2400.0,
     "mains": [
       {
-        "nome": "Lux",
-        "id": "Lux",
-        "pts": 850148,
-        "splash": "assets/campeoes/Lux.jpg"
+        "nome": "Kayn",
+        "id": "Kayn",
+        "pts": 427482,
+        "splash": "assets/campeoes/Kayn.jpg"
       },
       {
-        "nome": "Caitlyn",
-        "id": "Caitlyn",
-        "pts": 739673,
-        "splash": "assets/campeoes/Caitlyn.jpg"
+        "nome": "Nunu e Willump",
+        "id": "Nunu",
+        "pts": 184799,
+        "splash": "assets/campeoes/Nunu.jpg"
       },
       {
-        "nome": "Ashe",
-        "id": "Ashe",
-        "pts": 658495,
-        "splash": "assets/campeoes/Ashe.jpg"
+        "nome": "Irelia",
+        "id": "Irelia",
+        "pts": 148439,
+        "splash": "assets/campeoes/Irelia.jpg"
       }
     ],
     "veterano": false,
@@ -46,37 +46,121 @@
     "nome": "Gabriel",
     "nick": "Naja Maconheira#666",
     "foto": "assets/fotos/gabriel.webp",
-    "rota": "ADC",
+    "rota": "MID",
     "capitao": true,
-    "elo": "PLATINUM III",
+    "elo": "PLATINUM II",
     "tier": "PLATINUM",
-    "rank": "III",
-    "pdl": 32,
-    "winrate": 54.3,
-    "wins": 185,
-    "losses": 156,
-    "nivel": 457,
+    "rank": "II",
+    "pdl": 44,
+    "winrate": 50.0,
+    "wins": 26,
+    "losses": 26,
+    "nivel": 484,
     "iconId": 6923,
     "icone": "assets/icones/6923.png",
-    "mmr": 2116.0,
+    "mmr": 2222.0,
     "mains": [
       {
         "nome": "Kai'Sa",
         "id": "Kaisa",
-        "pts": 214126,
+        "pts": 224973,
         "splash": "assets/campeoes/Kaisa.jpg"
       },
       {
         "nome": "Viktor",
         "id": "Viktor",
-        "pts": 108223,
+        "pts": 121549,
         "splash": "assets/campeoes/Viktor.jpg"
       },
       {
         "nome": "Ezreal",
         "id": "Ezreal",
-        "pts": 88234,
+        "pts": 88705,
         "splash": "assets/campeoes/Ezreal.jpg"
+      }
+    ],
+    "veterano": false,
+    "hotstreak": false,
+    "inativo": false
+  },
+  {
+    "id": "rodolfo",
+    "nome": "Rodolfo",
+    "nick": "Lady Gaga#Hair",
+    "foto": "assets/fotos/rodolfo.webp",
+    "rota": "MID",
+    "capitao": true,
+    "elo": "PLATINUM II",
+    "tier": "PLATINUM",
+    "rank": "II",
+    "pdl": 32,
+    "winrate": 49.6,
+    "wins": 202,
+    "losses": 205,
+    "nivel": 1238,
+    "iconId": 6019,
+    "icone": "assets/icones/6019.png",
+    "mmr": 2216.0,
+    "mains": [
+      {
+        "nome": "Lux",
+        "id": "Lux",
+        "pts": 881093,
+        "splash": "assets/campeoes/Lux.jpg"
+      },
+      {
+        "nome": "Ashe",
+        "id": "Ashe",
+        "pts": 788938,
+        "splash": "assets/campeoes/Ashe.jpg"
+      },
+      {
+        "nome": "Caitlyn",
+        "id": "Caitlyn",
+        "pts": 773343,
+        "splash": "assets/campeoes/Caitlyn.jpg"
+      }
+    ],
+    "veterano": false,
+    "hotstreak": true,
+    "inativo": false
+  },
+  {
+    "id": "paulo",
+    "nome": "Paulo",
+    "nick": "Otsi#br1",
+    "foto": "assets/fotos/paulo.webp",
+    "rota": "ADC",
+    "capitao": false,
+    "elo": "PLATINUM IV",
+    "tier": "PLATINUM",
+    "rank": "IV",
+    "pdl": 62,
+    "winrate": 48.4,
+    "wins": 15,
+    "losses": 16,
+    "nivel": 560,
+    "iconId": 6923,
+    "icone": "assets/icones/6923.png",
+    "mmr": 2031.0,
+    "mains": [
+      {
+        "nome": "Zed",
+        "id": "Zed",
+        "pts": 228928,
+        "splash": "assets/campeoes/Zed.jpg"
+      },
+      {
+        "nome": "Yasuo",
+        "id": "Yasuo",
+        "pts": 217156,
+        "splash": "assets/campeoes/Yasuo.jpg"
+      },
+      {
+        "nome": "Lee Sin",
+        "id": "LeeSin",
+        "pts": 182708,
+        "splash": "assets/campeoes/LeeSin.jpg"
       }
     ],
     "veterano": false,
@@ -86,38 +170,38 @@
   {
     "id": "henrique",
     "nome": "Henrique",
-    "nick": "idosa do privacy#777",
+    "nick": "Wedding#777",
     "foto": "assets/fotos/henrique.webp",
-    "rota": "MID",
+    "rota": "ADC",
     "capitao": false,
     "elo": "PLATINUM IV",
     "tier": "PLATINUM",
     "rank": "IV",
-    "pdl": 48,
-    "winrate": 51.2,
-    "wins": 231,
-    "losses": 220,
-    "nivel": 281,
-    "iconId": 6680,
-    "icone": "assets/icones/6680.png",
-    "mmr": 2024.0,
+    "pdl": 57,
+    "winrate": 48.2,
+    "wins": 178,
+    "losses": 191,
+    "nivel": 337,
+    "iconId": 7337,
+    "icone": "assets/icones/7337.png",
+    "mmr": 2028.5,
     "mains": [
       {
         "nome": "Yasuo",
         "id": "Yasuo",
-        "pts": 840195,
+        "pts": 1177955,
         "splash": "assets/campeoes/Yasuo.jpg"
       },
       {
         "nome": "Yone",
         "id": "Yone",
-        "pts": 124592,
+        "pts": 141952,
         "splash": "assets/campeoes/Yone.jpg"
       },
       {
         "nome": "Miss Fortune",
         "id": "MissFortune",
-        "pts": 99929,
+        "pts": 113927,
         "splash": "assets/campeoes/MissFortune.jpg"
       }
     ],
@@ -126,45 +210,45 @@
     "inativo": false
   },
   {
-    "id": "arthur",
-    "nome": "Arthur",
-    "nick": "快速切割#2617",
-    "foto": "assets/fotos/arthur.webp",
-    "rota": "JUNGLE",
+    "id": "madson",
+    "nome": "Madson",
+    "nick": "Frog#MAD11",
+    "foto": "assets/fotos/madson.webp",
+    "rota": "SUPPORT",
     "capitao": false,
     "elo": "PLATINUM IV",
     "tier": "PLATINUM",
     "rank": "IV",
-    "pdl": 7,
-    "winrate": 53.0,
-    "wins": 53,
-    "losses": 47,
-    "nivel": 273,
-    "iconId": 5067,
-    "icone": "assets/icones/5067.png",
-    "mmr": 2003.5,
+    "pdl": 21,
+    "winrate": 52.3,
+    "wins": 67,
+    "losses": 61,
+    "nivel": 400,
+    "iconId": 6926,
+    "icone": "assets/icones/6926.png",
+    "mmr": 2010.5,
     "mains": [
       {
-        "nome": "Kayn",
-        "id": "Kayn",
-        "pts": 360020,
-        "splash": "assets/campeoes/Kayn.jpg"
+        "nome": "Senna",
+        "id": "Senna",
+        "pts": 223308,
+        "splash": "assets/campeoes/Senna.jpg"
       },
       {
-        "nome": "Nunu e Willump",
-        "id": "Nunu",
-        "pts": 174431,
-        "splash": "assets/campeoes/Nunu.jpg"
+        "nome": "Blitzcrank",
+        "id": "Blitzcrank",
+        "pts": 152859,
+        "splash": "assets/campeoes/Blitzcrank.jpg"
       },
       {
-        "nome": "Heimerdinger",
-        "id": "Heimerdinger",
-        "pts": 113195,
-        "splash": "assets/campeoes/Heimerdinger.jpg"
+        "nome": "Morgana",
+        "id": "Morgana",
+        "pts": 147657,
+        "splash": "assets/campeoes/Morgana.jpg"
       }
     ],
     "veterano": false,
-    "hotstreak": false,
+    "hotstreak": true,
     "inativo": false
   },
   {
@@ -172,30 +256,30 @@
     "nome": "Victor",
     "nick": "sViictin#BR1",
     "foto": "assets/fotos/victor.webp",
-    "rota": "MID",
+    "rota": "JUNGLE",
     "capitao": false,
-    "elo": "GOLD I",
+    "elo": "GOLD II",
     "tier": "GOLD",
-    "rank": "I",
-    "pdl": 10,
-    "winrate": 45.3,
+    "rank": "II",
+    "pdl": 93,
+    "winrate": 46.6,
     "wins": 34,
-    "losses": 41,
-    "nivel": 651,
-    "iconId": 773,
-    "icone": "assets/icones/773.png",
-    "mmr": 1905.0,
+    "losses": 39,
+    "nivel": 666,
+    "iconId": 7027,
+    "icone": "assets/icones/7027.png",
+    "mmr": 1846.5,
     "mains": [
       {
         "nome": "Fizz",
         "id": "Fizz",
-        "pts": 303082,
+        "pts": 307657,
         "splash": "assets/campeoes/Fizz.jpg"
       },
       {
         "nome": "Morgana",
         "id": "Morgana",
-        "pts": 277707,
+        "pts": 295566,
         "splash": "assets/campeoes/Morgana.jpg"
       },
       {
@@ -210,82 +294,40 @@
     "inativo": false
   },
   {
-    "id": "madson",
-    "nome": "Madson",
-    "nick": "LUVADEPEDREIRO#RCB4",
-    "foto": "assets/fotos/madson.webp",
-    "rota": "SUPPORT",
-    "capitao": false,
-    "elo": "GOLD IV",
-    "tier": "GOLD",
-    "rank": "IV",
-    "pdl": 46,
-    "winrate": 50.4,
-    "wins": 341,
-    "losses": 335,
-    "nivel": 380,
-    "iconId": 6926,
-    "icone": "assets/icones/6926.png",
-    "mmr": 1623.0,
-    "mains": [
-      {
-        "nome": "Senna",
-        "id": "Senna",
-        "pts": 171623,
-        "splash": "assets/campeoes/Senna.jpg"
-      },
-      {
-        "nome": "Blitzcrank",
-        "id": "Blitzcrank",
-        "pts": 147519,
-        "splash": "assets/campeoes/Blitzcrank.jpg"
-      },
-      {
-        "nome": "Morgana",
-        "id": "Morgana",
-        "pts": 145279,
-        "splash": "assets/campeoes/Morgana.jpg"
-      }
-    ],
-    "veterano": false,
-    "hotstreak": false,
-    "inativo": false
-  },
-  {
     "id": "bruno",
     "nome": "Bruno",
     "nick": "Shinolo#Green",
     "foto": "assets/fotos/bruno.webp",
     "rota": "TOP",
     "capitao": false,
-    "elo": "SILVER IV",
+    "elo": "SILVER I",
     "tier": "SILVER",
-    "rank": "IV",
-    "pdl": 51,
-    "winrate": 47.8,
-    "wins": 44,
-    "losses": 48,
-    "nivel": 266,
-    "iconId": 0,
-    "icone": "",
-    "mmr": 1225.5,
+    "rank": "I",
+    "pdl": 8,
+    "winrate": 51.1,
+    "wins": 47,
+    "losses": 45,
+    "nivel": 279,
+    "iconId": 717,
+    "icone": "assets/icones/717.png",
+    "mmr": 1504.0,
     "mains": [
       {
         "nome": "Malphite",
         "id": "Malphite",
-        "pts": 87198,
+        "pts": 93915,
         "splash": "assets/campeoes/Malphite.jpg"
       },
       {
-        "nome": "Urgot",
-        "id": "Urgot",
-        "pts": 66574,
-        "splash": "assets/campeoes/Urgot.jpg"
+        "nome": "Amumu",
+        "id": "Amumu",
+        "pts": 69987,
+        "splash": "assets/campeoes/Amumu.jpg"
       },
       {
         "nome": "Maokai",
         "id": "Maokai",
-        "pts": 64654,
+        "pts": 67920,
         "splash": "assets/campeoes/Maokai.jpg"
       }
     ],
@@ -296,39 +338,39 @@
   {
     "id": "matheus",
     "nome": "Matheus",
-    "nick": "Cerginho#5656",
+    "nick": "amo torta de mel#xDD",
     "foto": "assets/fotos/matheus.webp",
     "rota": "TOP",
     "capitao": false,
-    "elo": "UNRANKED",
-    "tier": "UNRANKED",
-    "rank": "nan",
-    "pdl": 0,
-    "winrate": 0.0,
-    "wins": 0,
-    "losses": 0,
-    "nivel": 170,
-    "iconId": 978,
-    "icone": "assets/icones/978.png",
-    "mmr": 1000.0,
+    "elo": "SILVER I",
+    "tier": "SILVER",
+    "rank": "I",
+    "pdl": 3,
+    "winrate": 45.2,
+    "wins": 52,
+    "losses": 63,
+    "nivel": 417,
+    "iconId": 7113,
+    "icone": "assets/icones/7113.png",
+    "mmr": 1501.5,
     "mains": [
       {
-        "nome": "Volibear",
-        "id": "Volibear",
-        "pts": 142535,
-        "splash": "assets/campeoes/Volibear.jpg"
+        "nome": "Ezreal",
+        "id": "Ezreal",
+        "pts": 197747,
+        "splash": "assets/campeoes/Ezreal.jpg"
       },
       {
-        "nome": "Blitzcrank",
-        "id": "Blitzcrank",
-        "pts": 138820,
-        "splash": "assets/campeoes/Blitzcrank.jpg"
+        "nome": "Vayne",
+        "id": "Vayne",
+        "pts": 159798,
+        "splash": "assets/campeoes/Vayne.jpg"
       },
       {
-        "nome": "Cho'Gath",
-        "id": "Chogath",
-        "pts": 113552,
-        "splash": "assets/campeoes/Chogath.jpg"
+        "nome": "Caitlyn",
+        "id": "Caitlyn",
+        "pts": 136026,
+        "splash": "assets/campeoes/Caitlyn.jpg"
       }
     ],
     "veterano": false,
@@ -340,30 +382,30 @@
     "nome": "Esthevann",
     "nick": "LAL Tevim#br1",
     "foto": "assets/fotos/esthevann.webp",
-    "rota": "JUNGLE",
+    "rota": "SUPPORT",
     "capitao": false,
     "elo": "UNRANKED",
     "tier": "UNRANKED",
-    "rank": "nan",
+    "rank": "",
     "pdl": 0,
     "winrate": 0.0,
     "wins": 0,
     "losses": 0,
-    "nivel": 381,
-    "iconId": 1629,
-    "icone": "assets/icones/1629.png",
+    "nivel": 386,
+    "iconId": 3385,
+    "icone": "assets/icones/3385.png",
     "mmr": 1000.0,
     "mains": [
       {
         "nome": "Sylas",
         "id": "Sylas",
-        "pts": 130002,
+        "pts": 130701,
         "splash": "assets/campeoes/Sylas.jpg"
       },
       {
         "nome": "Ekko",
         "id": "Ekko",
-        "pts": 104797,
+        "pts": 105858,
         "splash": "assets/campeoes/Ekko.jpg"
       },
       {
@@ -371,48 +413,6 @@
         "id": "JarvanIV",
         "pts": 85777,
         "splash": "assets/campeoes/JarvanIV.jpg"
-      }
-    ],
-    "veterano": false,
-    "hotstreak": false,
-    "inativo": false
-  },
-  {
-    "id": "bryan",
-    "nome": "Bryan",
-    "nick": "Calma Calabreso#0609",
-    "foto": "assets/fotos/bryan.webp",
-    "rota": "ADC",
-    "capitao": false,
-    "elo": "BRONZE III",
-    "tier": "BRONZE",
-    "rank": "III",
-    "pdl": 93,
-    "winrate": 56.7,
-    "wins": 17,
-    "losses": 13,
-    "nivel": 247,
-    "iconId": 4803,
-    "icone": "assets/icones/4803.png",
-    "mmr": 946.5,
-    "mains": [
-      {
-        "nome": "Jhin",
-        "id": "Jhin",
-        "pts": 175833,
-        "splash": "assets/campeoes/Jhin.jpg"
-      },
-      {
-        "nome": "Master Yi",
-        "id": "MasterYi",
-        "pts": 114670,
-        "splash": "assets/campeoes/MasterYi.jpg"
-      },
-      {
-        "nome": "Lux",
-        "id": "Lux",
-        "pts": 84296,
-        "splash": "assets/campeoes/Lux.jpg"
       }
     ],
     "veterano": false,

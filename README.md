@@ -1,6 +1,6 @@
 # Corujão Analytics 2026
 
-Página local de análise para o Corujão 2026, edição de 21/11/2026 na Glacon Arena Taguatinga. Uma única página cobre o pré-jogo (elenco, raio-x, draft, duelos, previsões e nostalgia de 2025) e o pós-jogo (classificação, MVP, bagre, recordes e recap).
+Página local de análise para o Corujão 2026, edição de 21/11/2026 na Glacon Arena Taguatinga. Uma única página cobre o pré-jogo (elenco, raio-x, draft, duelos, previsões, nostalgia de 2025 e evolução do elenco) e o pós-jogo (classificação, MVP, bagre, recordes e recap).
 
 O layout reserva a área inferior direita para a câmera e tem modo limpo para captura no OBS. Os resultados são lançados manualmente depois do evento, sem consumo de API ao vivo.
 
@@ -57,9 +57,10 @@ Os resultados ficam salvos no `localStorage` do navegador. Para usar em outro co
 - `data/roster.csv`: planilha simples do elenco para edição manual.
 - `data/edition.json`: data, local, formato e regras de pontuação.
 - `data/history-2025.json`: classificação, pódio, recordes e partidas da edição 2025.
+- `data/history/players-2025.json`: snapshot do elenco de 2025, usado na cena de evolução.
 - `data/results.json`: resultados exportados. Vem vazio por padrão.
 
-Para atualizar o elenco, substitua as fotos em `assets/fotos/<id>.webp` e ajuste `data/players.json` e `data/roster.csv`. Os emblemas de elo ficam em `assets/elos`.
+Para atualizar o elenco, substitua as fotos em `assets/fotos/<id>.webp` e ajuste `data/players.json` e `data/roster.csv`. Os emblemas de elo ficam em `assets/elos`. As fotos e o elenco da edição anterior ficam preservados em `assets/fotos/2025` e `data/history/players-2025.json`, e também na tag `dados-2025` do Git.
 
 ## Pontuação
 

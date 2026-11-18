@@ -424,6 +424,90 @@ function renderNostalgia() {
   );
 }
 
+function previousByName(name) {
+  const target = String(name || "").toLowerCase();
+  return (state.previous || []).find((player) => player.nome.toLowerCase() === target) || null;
+}
+
+function deltaChip(delta) {
+  if (delta === null) return '<span class="evo-delta new">NOVO</span>';
+  const rounded = Math.round(delta * 10) / 10;
+  if (rounded === 0) return '<span class="evo-delta flat">0 MMR</span>';
+  const sign = rounded > 0 ? "+" : "−";
+  const kind = rounded > 0 ? "up" : "down";
+  return `<span class="evo-delta ${kind}">${sign}${formatDecimal(Math.abs(rounded), 1)} MMR</span>`;
+}
+
+function renderEvolution() {
+  const summaryNode = document.getElementById("evolution-summary");
+  const listNode = document.getElementById("evolution-list");
+  if (!summaryNode || !listNode) return;
+  const previous = state.previous || [];
+  if (!previous.length) {
+    setHtml("evolution-summary", '<div class="panel-title">SEM HISTÓRICO<span>2025</span></div><div class="empty-state"><p>O snapshot de 2025 não está disponível.</p></div>');
+    setHtml("evolution-list", "");
+    return;
+  }
+  const entries = state.players.map((player) => {
+    const old = previousByName(player.nome);
+    return { player, old, delta: old ? Math.round((player.mmr - old.mmr) * 10) / 10 : null };
+  });
+  const returning = entries.filter((entry) => entry.old).sort((a, b) => b.delta - a.delta);
+  const newcomers = entries.filter((entry) => !entry.old);
+  const left = previous.filter((old) => !state.players.some((player) => player.nome.toLowerCase() === old.nome.toLowerCase()));
+  const mediaOld = previous.reduce((sum, player) => sum + (Number(player.mmr) || 0), 0) / previous.length;
+  const mediaNew = state.players.reduce((sum, player) => sum + (Number(player.mmr) || 0), 0) / Math.max(1, state.players.length);
+  const high = returning[0];
+  const low = returning[returning.length - 1];
+
+  setHtml(
+    "evolution-summary",
+    `<div class="panel-title">RESUMO DA EVOLUÇÃO<span>MMR</span></div>
+     <div class="hero-mini">
+       <div><span>MÉDIA 2025</span><strong>${formatNumber(mediaOld)}</strong></div>
+       <div><span>MÉDIA 2026</span><strong>${formatNumber(mediaNew)}</strong></div>
+       <div><span>MAIOR ALTA</span><strong>${high ? escapeHtml(high.player.nome) : "—"}</strong></div>
+       <div><span>MAIOR QUEDA</span><strong>${low ? escapeHtml(low.player.nome) : "—"}</strong></div>
+     </div>
+     <div class="evo-tags">
+       ${newcomers.map((entry) => `<span class="chip cyan">ESTREIA · ${escapeHtml(entry.player.nome)}</span>`).join("")}
+       ${left.map((player) => `<span class="chip red">SAIU · ${escapeHtml(player.nome)}</span>`).join("")}
+     </div>
+     <p class="format-note">Comparação entre o snapshot de 2025 e o elenco de 2026. ${returning.length} jogadores repetem a edição.</p>`,
+  );
+
+  const rows = [...entries]
+    .sort((a, b) => (b.delta ?? -999) - (a.delta ?? -999))
+    .map((entry) => {
+      const { player, old, delta } = entry;
+      const oldElo = old ? eloLabel(old) : "Sem dados";
+      const oldMain = old ? mainOf(old) : null;
+      const newMain = mainOf(player);
+      const roleChange = old && old.rota !== player.rota;
+      return `<div class="evo-row">
+        ${imgTag(player, "evo-photo")}
+        <div class="evo-id">
+          <strong>${escapeHtml(player.nome)}</strong>
+          <span>${roleChip(player)}${roleChange ? `<em class="evo-role-old">era ${ROLE_LABEL[old.rota] || old.rota}</em>` : ""}</span>
+        </div>
+        <div class="evo-mains"><span>${oldMain ? escapeHtml(oldMain.nome) : "—"}</span><i>→</i><span>${newMain ? escapeHtml(newMain.nome) : "—"}</span></div>
+        <div class="evo-compare">
+          <span class="evo-past">${escapeHtml(oldElo)}<em>${old ? formatNumber(old.mmr) : "—"}</em></span>
+          <i>→</i>
+          <span class="evo-now">${escapeHtml(eloLabel(player))}<em>${formatNumber(player.mmr)}</em></span>
+        </div>
+        ${deltaChip(delta)}
+      </div>`;
+    })
+    .join("");
+
+  setHtml(
+    "evolution-list",
+    `<div class="panel-title">JOGADOR A JOGADOR<span>2025 → 2026</span></div>
+     <div class="evo-list">${rows}</div>`,
+  );
+}
+
 function renderFormat() {
   const rules = state.edition.regras;
   setHtml(
@@ -671,6 +755,7 @@ export function renderAll() {
   renderDuels();
   renderPredictions();
   renderNostalgia();
+  renderEvolution();
   renderFormat();
   renderPost();
 }

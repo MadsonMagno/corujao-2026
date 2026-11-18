@@ -1,5 +1,6 @@
 export const state = {
   players: [],
+  previous: [],
   edition: null,
   history: null,
   results: { partidas: [] },
@@ -246,13 +247,15 @@ export async function fetchJson(path) {
 }
 
 export async function loadData() {
-  const [players, edition, history, results] = await Promise.all([
+  const [players, previous, edition, history, results] = await Promise.all([
     fetchJson("data/players.json"),
+    fetchJson("data/history/players-2025.json").catch(() => []),
     fetchJson("data/edition.json"),
     fetchJson("data/history-2025.json"),
     fetchJson("data/results.json").catch(() => ({ partidas: [] })),
   ]);
   state.players = players;
+  state.previous = previous;
   state.edition = edition;
   state.history = history;
   state.results = loadResults() || (results && Array.isArray(results.partidas) ? results : { partidas: [] });
