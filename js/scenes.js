@@ -109,11 +109,35 @@ function toggleFullscreen() {
   document.documentElement.requestFullscreen().catch(() => toast("Tela cheia indisponível"));
 }
 
+function toggleHelp(force) {
+  const modal = document.getElementById("help");
+  if (!modal) return;
+  const open = typeof force === "boolean" ? force : modal.classList.contains("hidden");
+  modal.classList.toggle("hidden", !open);
+}
+
 function handleClick(event) {
   const editorButton = event.target.closest("[data-editor]");
   if (editorButton) {
     event.preventDefault();
     openEditor();
+    return;
+  }
+  const flip = event.target.closest("[data-flip]");
+  if (flip) {
+    event.preventDefault();
+    const flipped = flip.classList.toggle("flipped");
+    flip.setAttribute("aria-expanded", flipped ? "true" : "false");
+    return;
+  }
+  if (event.target.closest("#btn-help") || event.target.closest("#btn-help-hud")) {
+    event.preventDefault();
+    toggleHelp(true);
+    return;
+  }
+  if (event.target.closest("#btn-close-help") || event.target.id === "help") {
+    event.preventDefault();
+    toggleHelp(false);
     return;
   }
   const jump = event.target.closest("[data-jump]");
@@ -138,6 +162,15 @@ function handleKey(event) {
   if (["INPUT", "SELECT", "TEXTAREA"].includes(tag) || event.target.isContentEditable) return;
   if (isEditorOpen()) return;
   const key = event.key;
+  if (key === "?" || key === "/") {
+    event.preventDefault();
+    toggleHelp();
+    return;
+  }
+  if (key === "Escape") {
+    toggleHelp(false);
+    return;
+  }
   if (["ArrowRight", "ArrowDown", "PageDown", " "].includes(key)) {
     event.preventDefault();
     nextScene();
@@ -184,6 +217,10 @@ export function initScenes() {
   if (cleanButton) cleanButton.addEventListener("click", toggleClean);
   if (fullButton) fullButton.addEventListener("click", toggleFullscreen);
   if (editorButton) editorButton.addEventListener("click", openEditor);
+  const helpButtons = document.querySelectorAll("#btn-help, #btn-help-hud");
+  helpButtons.forEach((button) => button.addEventListener("click", () => toggleHelp(true)));
+  const closeHelp = document.getElementById("btn-close-help");
+  if (closeHelp) closeHelp.addEventListener("click", () => toggleHelp(false));
   setCamera(readFlag(CAMERA_KEY));
   setClean(readFlag(CLEAN_KEY));
   const params = new URLSearchParams(window.location.search);

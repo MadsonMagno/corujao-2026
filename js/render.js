@@ -38,8 +38,14 @@ function imgTag(player, className) {
 }
 
 function memberPhoto(name, className) {
-  const player = playerByName(name);
-  return imgTag(player, className);
+  const player = previousByName(name);
+  if (!player) return `<img class="${className}" src="${AVATAR}" alt="">`;
+  return `<img class="${className}" src="assets/fotos/2025/${player.id}.webp" alt="${escapeHtml(name)}" loading="lazy" onerror="this.src='${AVATAR}'">`;
+}
+
+function absentMark(name) {
+  const current = playerByName(name);
+  return current ? "" : '<em class="absent-mark">FORA DE 2026</em>';
 }
 
 function eloLabel(player) {
@@ -68,15 +74,29 @@ function captainChip(player) {
   return `<span class="captain-mark"><svg><use href="#crown-mark"/></svg>CAPITÃO</span>`;
 }
 
+function champIcon(main, className = "champ-icon") {
+  if (!main || !main.id) return "";
+  return `<img class="${className}" src="assets/campeoes/${escapeHtml(main.id)}.png" alt="${escapeHtml(main.nome)}" title="${escapeHtml(main.nome)}" loading="lazy" onerror="this.style.display='none'">`;
+}
+
+function champIcons(player, limit = 3) {
+  const mains = (player.mains || []).slice(0, limit);
+  if (!mains.length) return "";
+  return `<span class="champ-icons">${mains.map((main) => champIcon(main)).join("")}</span>`;
+}
+
 function rosterCard(player) {
   const mains = (player.mains || []).slice(0, 3);
   const mainsMarkup = mains
-    .map((main) => `<span class="main-chip"><i></i>${escapeHtml(main.nome)}</span>`)
+    .map((main) => `<span class="main-chip">${champIcon(main)}${escapeHtml(main.nome)}</span>`)
     .join("");
-  return `<article class="player-card">
-  ${imgTag(player, "player-photo")}
-  <div class="player-top">${roleChip(player)}${captainChip(player)}</div>
-  <img class="elo-emblem" src="assets/elos/${tierSlug(player.tier)}.webp" alt="">
+  return `<article class="player-card" data-tier="${escapeHtml(player.tier || "UNRANKED")}">
+  <div class="player-visual">
+    ${imgTag(player, "player-photo")}
+    <div class="player-top">${roleChip(player)}${captainChip(player)}</div>
+    <img class="elo-emblem" src="${emblemOf(player)}" alt="">
+    <span class="elo-frame"></span>
+  </div>
   <div class="player-info">
     <span class="player-nick">${escapeHtml(nickLabel(player))}</span>
     <span class="player-name">${escapeHtml(player.nome)}</span>
@@ -91,6 +111,29 @@ function rosterCard(player) {
 </article>`;
 }
 
+function coverFace(player, variant = "") {
+  const main = mainOf(player);
+  return `<button class="cover-face ${variant}" type="button" data-flip aria-expanded="false" data-tier="${escapeHtml(player.tier || "UNRANKED")}" aria-label="Ver dados de ${escapeHtml(player.nome)}">
+    <span class="face-inner">
+      <span class="face-front">
+        ${imgTag(player, "cover-photo")}
+        <span class="face-name">${escapeHtml(player.nome)}</span>
+      </span>
+      <span class="face-back">
+        <img class="face-emblem" src="${emblemOf(player)}" alt="">
+        <span class="face-nick">${escapeHtml(nickLabel(player))}</span>
+        <strong class="face-title">${escapeHtml(player.nome)}</strong>
+        <span class="face-elo">${escapeHtml(eloLabel(player))}</span>
+        <span class="face-stats">
+          <span><span>MMR</span><b>${formatNumber(player.mmr)}</b></span>
+          <span><span>WINRATE</span><b>${winrateLabel(player)}</b></span>
+          <span><span>MAIN</span><b>${escapeHtml(main ? main.nome : "—")}</b></span>
+        </span>
+      </span>
+    </span>
+  </button>`;
+}
+
 function renderCover() {
   const edition = state.edition;
   setText("cover-players", state.players.length);
@@ -102,20 +145,45 @@ function renderCover() {
      <div class="meta-item"><span>ELENCO</span><strong>${state.players.length} JOGADORES</strong></div>`,
   );
   const faces = [...state.players].sort((a, b) => b.mmr - a.mmr).slice(0, 3);
-  setHtml(
-    "cover-faces",
-    faces
-      .map(
-        (player) => `<div class="cover-face">${imgTag(player, "cover-photo")}<span>${escapeHtml(player.nome)}</span></div>`,
-      )
-      .join(""),
-  );
+  setHtml("cover-faces", faces.map((player) => coverFace(player)).join(""));
   setHtml(
     "outro-meta",
     `<div><span>DATA</span><strong>${escapeHtml(edition.dataLabel)}</strong></div>
      <div><span>LOCAL</span><strong>${escapeHtml(edition.local)}</strong></div>
      <div><span>FORMATO</span><strong>${escapeHtml(edition.formato)}</strong></div>`,
   );
+}
+
+function renderOutro() {
+  const node = document.getElementById("outro-art");
+  if (!node) return;
+  const captains = state.players.filter((player) => player.capitao).slice(0, 2);
+  const pair =
+    captains.length === 2 ? captains : [...state.players].sort((a, b) => b.mmr - a.mmr).slice(0, 2);
+  if (pair.length < 2) {
+    node.innerHTML = "";
+    return;
+  }
+  node.innerHTML = `<div class="faceoff">
+    <span class="faceoff-tag">CAPITÃO X CAPITÃO</span>
+    <div class="fighter left" data-tier="${escapeHtml(pair[0].tier || "UNRANKED")}">
+      ${imgTag(pair[0], "fighter-photo")}
+      <div class="fighter-info">
+        <span>${ROLE_LABEL[pair[0].rota] || pair[0].rota}</span>
+        <strong>${escapeHtml(pair[0].nome)}</strong>
+        <em>${escapeHtml(eloLabel(pair[0]))}</em>
+      </div>
+    </div>
+    <div class="faceoff-vs">VS</div>
+    <div class="fighter right" data-tier="${escapeHtml(pair[1].tier || "UNRANKED")}">
+      ${imgTag(pair[1], "fighter-photo")}
+      <div class="fighter-info">
+        <span>${ROLE_LABEL[pair[1].rota] || pair[1].rota}</span>
+        <strong>${escapeHtml(pair[1].nome)}</strong>
+        <em>${escapeHtml(eloLabel(pair[1]))}</em>
+      </div>
+    </div>
+  </div>`;
 }
 
 function renderRoster() {
@@ -137,11 +205,28 @@ function renderInsights() {
   const withGames = players.filter((player) => Number(player.wins) + Number(player.losses) > 0);
   const bestWin = [...withGames].sort((a, b) => b.winrate - a.winrate)[0] || top;
   const bestLevel = [...players].sort((a, b) => b.nivel - a.nivel)[0] || top;
+  const heroNode = document.getElementById("insight-hero");
+  if (heroNode) heroNode.dataset.tier = top.tier || "UNRANKED";
 
   setHtml(
     "insight-hero",
     `<div class="panel-title">MAIOR MMR<span>${escapeHtml(eloLabel(top))}</span></div>
-     <div class="hero-number"><small>${escapeHtml(top.nome.toUpperCase())}</small>${formatNumber(top.mmr)}</div>
+     <div class="hero-body">
+       <div class="hero-portrait">
+         ${imgTag(top, "hero-photo")}
+         <img class="hero-emblem" src="${emblemOf(top)}" alt="">
+       </div>
+       <div class="hero-copy">
+         <span class="hero-name">${escapeHtml(top.nome)}</span>
+         <div class="hero-number">${formatNumber(top.mmr)}</div>
+         <div class="hero-tags">
+           ${roleChip(top)}
+           <span class="hero-elo">${escapeHtml(eloLabel(top))}</span>
+         </div>
+         <span class="hero-sub">${mainOf(top) ? escapeHtml(mainOf(top).nome) : "—"} - ${winrateLabel(top)} WR - NÍVEL ${formatNumber(top.nivel)}</span>
+         <div class="hero-champs">${champIcons(top, 3)}</div>
+       </div>
+     </div>
      <div class="hero-mini">
        <div><span>MÉDIA DO ELENCO</span><strong>${formatNumber(media)}</strong></div>
        <div><span>MENOR MMR</span><strong>${formatNumber(low.mmr)}</strong></div>
@@ -194,12 +279,28 @@ function teamMarkup(team, variant) {
   const slots = ROLE_ORDER.map((role) => {
     const player = team.jogadores.find((item) => item.rota === role);
     if (!player) {
-      return `<div class="slot"><span class="slot-face"></span><img class="slot-role" src="${ROLE_ICON[role]}" alt=""><div class="slot-info"><div class="slot-name">—</div><div class="slot-sub">${ROLE_LABEL[role]}</div></div><span class="slot-mmr">—</span></div>`;
+      return `<div class="slot empty"><span class="slot-frame"><span class="slot-face"></span></span><div class="slot-info"><div class="slot-top"><span class="slot-name">—</span></div><div class="slot-sub"><img src="${ROLE_ICON[role]}" alt="">${ROLE_LABEL[role]}</div></div></div>`;
     }
     const main = mainOf(player);
-    return `<div class="slot">${imgTag(player, "slot-face")}<img class="slot-role" src="${ROLE_ICON[role]}" alt="">
-      <div class="slot-info"><div class="slot-name">${escapeHtml(player.nome)}</div><div class="slot-sub">${player.capitao ? "CAPITÃO · " : ""}${escapeHtml(main ? main.nome : ROLE_LABEL[role])}</div></div>
-      <span class="slot-mmr">${formatNumber(player.mmr)}</span></div>`;
+    return `<div class="slot" data-tier="${escapeHtml(player.tier || "UNRANKED")}">
+      <span class="slot-frame">${imgTag(player, "slot-face")}<img class="slot-emblem" src="${emblemOf(player)}" alt=""></span>
+      <div class="slot-info">
+        <div class="slot-top">
+          <span class="slot-name">${escapeHtml(player.nome)}</span>
+          ${player.capitao ? '<span class="slot-cap">CAP.</span>' : ""}
+          <span class="slot-mmr">${formatNumber(player.mmr)}</span>
+        </div>
+        <div class="slot-sub">
+          <span class="slot-role-line"><img src="${ROLE_ICON[role]}" alt="">${ROLE_LABEL[role]} - ${escapeHtml(eloLabel(player))}</span>
+          ${champIcons(player, 3)}
+        </div>
+        <div class="slot-metrics">
+          <span>${escapeHtml(main ? main.nome : "Sem main")}</span>
+          <span>${winrateLabel(player)} WR</span>
+          <span>NÍVEL ${formatNumber(player.nivel)}</span>
+        </div>
+      </div>
+    </div>`;
   }).join("");
   return `<div class="team-head">
       <div><span class="team-kicker">${variant === "blue" ? "TIME AZUL" : "TIME VERMELHO"}${captain ? ` · CAP. ${escapeHtml(captain.nome.toUpperCase())}` : ""}</span>
@@ -235,10 +336,15 @@ function duelSide(player, side) {
   if (!player) {
     return `<div class="duel-side ${side}"><span class="duel-face"></span><div class="duel-text"><div class="duel-name">—</div><div class="duel-meta">sem jogador</div></div></div>`;
   }
-  const main = mainOf(player);
-  return `<div class="duel-side ${side}">${imgTag(player, "duel-face")}
-    <div class="duel-text"><div class="duel-name">${escapeHtml(player.nome)}</div>
-    <div class="duel-meta">${formatNumber(player.mmr)} MMR · ${winrateLabel(player)}${main ? ` · ${escapeHtml(main.nome)}` : ""}</div></div></div>`;
+  return `<div class="duel-side ${side}" data-tier="${escapeHtml(player.tier || "UNRANKED")}">
+    <span class="duel-portrait">${imgTag(player, "duel-face")}<img class="duel-emblem" src="${emblemOf(player)}" alt=""></span>
+    <div class="duel-text">
+      <div class="duel-name">${escapeHtml(player.nome)}${player.capitao ? ' <em class="duel-cap">CAP.</em>' : ""}</div>
+      <div class="duel-elo">${escapeHtml(eloLabel(player))}</div>
+      <div class="duel-meta"><span>${formatNumber(player.mmr)} MMR</span><span>${winrateLabel(player)} WR</span><span>NÍVEL ${formatNumber(player.nivel)}</span></div>
+      <div class="duel-champs">${champIcons(player, 3)}</div>
+    </div>
+  </div>`;
 }
 
 function renderDuels() {
@@ -352,6 +458,7 @@ function podiumMarkup(items) {
         ${memberPhoto(item.nome, "podium-photo")}
         <span class="podium-place">${places[index]}</span>
         <span class="podium-name">${escapeHtml(item.nome)}</span>
+        ${absentMark(item.nome)}
         <span class="podium-points">${formatNumber(item.pontos)} PTS</span>
       </div>`;
     })
@@ -362,16 +469,17 @@ function renderNostalgia() {
   const history = state.history;
   const champion = history.classificacao.find((item) => item.nome === history.campeao) || history.podio[0];
   const bagre = history.classificacao.find((item) => item.nome === history.bagre) || history.classificacao[history.classificacao.length - 1];
-  const championPlayer = playerByName(history.campeao);
+  const championOld = previousByName(history.campeao);
 
   setHtml(
     "champ-2025",
     `<div class="panel-title">CAMPEÃO 2025<span>${formatNumber(history.partidas)} PARTIDAS</span></div>
      <div class="champ-body">
-       ${championPlayer ? imgTag(championPlayer, "champ-photo") : ""}
+       ${memberPhoto(history.campeao, "champ-photo")}
        <div class="champ-copy">
          <span class="eyebrow">O TRONO TEM DONO</span>
          <h3>${escapeHtml(history.campeao)}</h3>
+         <span class="champ-elo">${escapeHtml(championOld ? eloLabel(championOld) : "Campeão 2025")}</span>
          <p>Campeão da edição passada com ${formatPct(champion.winrate)} de aproveitamento.</p>
          <div class="champ-points">
            <div><span>PONTOS</span><strong>${formatNumber(champion.pontos)}</strong></div>
@@ -404,7 +512,7 @@ function renderNostalgia() {
     .map(
       ({ item, pos }) => `<tr>
         <td><span class="pos ${pos === 1 ? "gold" : pos === 2 ? "silver" : pos === 3 ? "bronze" : ""}">${pos}</span></td>
-        <td class="name">${escapeHtml(item.nome)}</td>
+        <td class="name"><span class="table-player">${memberPhoto(item.nome, "table-photo")}${escapeHtml(item.nome)}${absentMark(item.nome)}</span></td>
         <td class="points">${formatNumber(item.pontos)}</td>
         <td>${item.jogos}</td>
         <td>${item.vitorias}</td>
@@ -613,7 +721,17 @@ function awardMarkup(kind, player, stats, reason) {
 }
 
 function numberCard(label, value, player) {
-  return `<div class="number-card"><span class="label">${label}</span><span class="value">${value}</span><span class="who">${escapeHtml(player.nome)}</span>${imgTag(player, "number-photo")}</div>`;
+  return `<div class="number-card" data-tier="${escapeHtml(player.tier || "UNRANKED")}"><span class="label">${label}</span><span class="value">${value}</span><span class="who">${escapeHtml(player.nome)}</span><img class="number-emblem" src="${emblemOf(player)}" alt="">${imgTag(player, "number-photo")}</div>`;
+}
+
+function bestBy(list, metric) {
+  return [...list].sort((a, b) => {
+    const diff = metric(b) - metric(a);
+    if (diff !== 0) return diff;
+    if (a.pontos !== b.pontos) return a.pontos - b.pontos;
+    if (a.kda !== b.kda) return a.kda - b.kda;
+    return a.nome.localeCompare(b.nome);
+  })[0];
 }
 
 function renderPost() {
@@ -623,7 +741,12 @@ function renderPost() {
   const has = played.length > 0;
 
   setText("post-matches", formatNumber(matches.length));
-  setText("post-players", formatNumber(uniquePlayers()));
+  setText("post-players", formatNumber(has ? uniquePlayers() : state.players.length));
+
+  const postFaces = (has ? played.slice(0, 3) : [...state.players].sort((a, b) => b.mmr - a.mmr).slice(0, 3))
+    .map((item) => playerByName(item.nome))
+    .filter(Boolean);
+  setHtml("post-faces", postFaces.map((player) => coverFace(player)).join(""));
 
   const empty = document.getElementById("post-empty");
   const grid = document.querySelector("#pos-classificacao .post-grid");
@@ -645,13 +768,13 @@ function renderPost() {
 
   const champion = played[0];
   const championPlayer = playerByName(champion.nome) || champion;
-  const bagre = [...played].sort((a, b) => a.pontos - b.pontos || b.bagres - a.bagres)[0];
+  const bagre = [...played].sort((a, b) => a.pontos - b.pontos || b.bagres - a.bagres || a.kda - b.kda)[0];
   const bagrePlayer = playerByName(bagre.nome) || bagre;
-  const topKda = [...played].sort((a, b) => b.kda - a.kda)[0];
+  const topKda = bestBy(played, (item) => item.kda);
   const topKdaPlayer = playerByName(topKda.nome) || topKda;
-  const topMvp = [...played].sort((a, b) => b.mvps - a.mvps)[0];
-  const topWins = [...played].sort((a, b) => b.vitorias - a.vitorias)[0];
-  const topBagres = [...played].sort((a, b) => b.bagres - a.bagres)[0];
+  const topMvp = bestBy(played, (item) => item.mvps);
+  const topWins = bestBy(played, (item) => item.vitorias);
+  const topBagres = bestBy(played, (item) => item.bagres);
 
   setHtml(
     "post-podium",
@@ -697,12 +820,12 @@ function renderPost() {
     ),
   );
 
-  const topKills = [...played].sort((a, b) => b.kills - a.kills)[0];
-  const topDamage = [...played].sort((a, b) => b.dano - a.dano)[0];
-  const topAssists = [...played].sort((a, b) => b.assists - a.assists)[0];
-  const topFarm = [...played].sort((a, b) => b.farm - a.farm)[0];
-  const topVision = [...played].sort((a, b) => b.visao - a.visao)[0];
-  const topScore = [...played].sort((a, b) => b.melhorScore - a.melhorScore)[0];
+  const topKills = bestBy(played, (item) => item.kills);
+  const topDamage = bestBy(played, (item) => item.dano);
+  const topAssists = bestBy(played, (item) => item.assists);
+  const topFarm = bestBy(played, (item) => item.farm);
+  const topVision = bestBy(played, (item) => item.visao);
+  const topScore = bestBy(played, (item) => item.melhorScore);
   setHtml(
     "post-numbers",
     numberCard("MAIS KILLS", formatNumber(topKills.kills), playerByName(topKills.nome) || topKills) +
@@ -736,19 +859,42 @@ function renderPost() {
   setHtml(
     "post-recap",
     `<div class="panel-title">RECAP DA EDIÇÃO<span>2026</span></div>
-     <h3>${escapeHtml(champion.nome)} é o campeão do Corujão 2026.</h3>
-     <p>Foram ${formatNumber(matches.length)} partidas, ${formatNumber(played.length)} jogadores e uma noite inteira de resenha. ${escapeHtml(champion.nome)} terminou no topo com ${formatNumber(champion.pontos)} pontos e ${formatNumber(champion.mvps)} MVP(s). Na outra ponta, ${escapeHtml(bagre.nome)} levou o título que ninguém quer.</p>
-     <div class="recap-highlights">
-       <span class="chip">${formatNumber(topKills.kills)} kills de ${escapeHtml(topKills.nome)}</span>
-       <span class="chip cyan">${formatCompact(topDamage.dano)} de dano</span>
-       <span class="chip">${formatCompact(topFarm.farm)} de farm</span>
-       <span class="chip red">${formatNumber(bagre.bagres)} bagre(s) para ${escapeHtml(bagre.nome)}</span>
+     <div class="recap-layout">
+       <div class="recap-main">
+         <div class="recap-champ" data-tier="${escapeHtml(championPlayer.tier || "UNRANKED")}">
+           <div class="recap-photo-wrap">
+             ${imgTag(championPlayer, "recap-photo")}
+             <img class="recap-emblem" src="${emblemOf(championPlayer)}" alt="">
+           </div>
+           <div class="recap-id">
+             <span class="eyebrow">CAMPEÃO 2026</span>
+             <strong>${escapeHtml(champion.nome)}</strong>
+             <span class="recap-elo">${escapeHtml(eloLabel(championPlayer))}</span>
+           </div>
+         </div>
+         <h3>${escapeHtml(champion.nome)} é o campeão do Corujão 2026.</h3>
+         <p>Foram ${formatNumber(matches.length)} partidas, ${formatNumber(played.length)} jogadores e uma noite inteira de resenha. ${escapeHtml(champion.nome)} terminou no topo com ${formatNumber(champion.pontos)} pontos e ${formatNumber(champion.mvps)} MVP(s). Na outra ponta, ${escapeHtml(bagre.nome)} levou o título que ninguém quer.</p>
+         <div class="recap-highlights">
+           <span class="chip">${formatNumber(topKills.kills)} kills de ${escapeHtml(topKills.nome)}</span>
+           <span class="chip cyan">${formatCompact(topDamage.dano)} de dano</span>
+           <span class="chip">${formatCompact(topFarm.farm)} de farm</span>
+           <span class="chip red">${formatNumber(bagre.bagres)} bagre(s) para ${escapeHtml(bagre.nome)}</span>
+         </div>
+       </div>
+       <aside class="recap-side">
+         <div class="recap-stat"><span>PONTOS</span><strong>${formatNumber(champion.pontos)}</strong></div>
+         <div class="recap-stat"><span>MVPS</span><strong>${formatNumber(champion.mvps)}</strong></div>
+         <div class="recap-stat"><span>KDA</span><strong>${formatDecimal(champion.kda, 2)}</strong></div>
+         <div class="recap-stat"><span>WINRATE</span><strong>${formatPct(champion.winrate)}</strong></div>
+         <div class="recap-stat wide"><span>JOGOS DISPUTADOS</span><strong>${formatNumber(champion.jogos)}</strong></div>
+       </aside>
      </div>`,
   );
 }
 
 export function renderAll() {
   renderCover();
+  renderOutro();
   renderRoster();
   renderInsights();
   renderDraft();

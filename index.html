@@ -6,9 +6,9 @@
 <title>Corujão Analytics 2026</title>
 <link rel="icon" href="assets/branding/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="assets/fonts/fonts.css">
-<link rel="stylesheet" href="css/tokens.css">
-<link rel="stylesheet" href="css/layout.css">
-<link rel="stylesheet" href="css/components.css">
+<link rel="stylesheet" href="css/tokens.css?v=5">
+<link rel="stylesheet" href="css/layout.css?v=5">
+<link rel="stylesheet" href="css/components.css?v=5">
 </head>
 <body>
 <svg class="sprite" aria-hidden="true">
@@ -40,6 +40,7 @@
       <button class="chapter" data-jump="pos-capa">PÓS-CORUJÃO</button>
     </nav>
     <div class="top-actions">
+      <button class="ghost" id="btn-help">ATALHOS</button>
       <button class="ghost" id="btn-editor">RESULTADOS</button>
       <button class="ghost" id="btn-camera">CÂMERA</button>
       <button class="ghost" id="btn-clean">LIMPO</button>
@@ -59,8 +60,8 @@
             <span class="hint">ou use as setas do teclado</span>
           </div>
         </div>
-        <div class="cover-art" aria-hidden="true">
-          <div class="cover-owl"><svg class="owl"><use href="#owl-mark"/></svg></div>
+        <div class="cover-art">
+          <div class="cover-owl" aria-hidden="true"><svg class="owl"><use href="#owl-mark"/></svg></div>
           <div class="cover-faces" id="cover-faces"></div>
           <div class="cover-badge"><span id="cover-players">10</span>JOGADORES</div>
           <div class="cover-badge second"><span>3</span>SÉRIES MD3</div>
@@ -192,10 +193,13 @@
     </section>
     <section class="scene" id="encerramento" data-title="Encerramento" data-chapter="pre">
       <div class="scene-inner outro">
-        <span class="eyebrow">NOS VEMOS NA ARENA</span>
-        <h2>QUE VENÇA<br><span>O MELHOR.</span></h2>
-        <p class="lead">A análise termina aqui. A partir de agora, é no teclado e no mouse.</p>
-        <div class="outro-meta" id="outro-meta"></div>
+        <div class="outro-copy">
+          <span class="eyebrow">NOS VEMOS NA ARENA</span>
+          <h2>QUE VENÇA<br><span>O MELHOR.</span></h2>
+          <p class="lead">A análise termina aqui. A partir de agora, é no teclado e no mouse.</p>
+          <div class="outro-meta" id="outro-meta"></div>
+        </div>
+        <div class="outro-art" id="outro-art"></div>
       </div>
     </section>
     <section class="scene cover-scene" id="pos-capa" data-title="Pós-jogo" data-chapter="post">
@@ -209,8 +213,9 @@
             <button class="btn" data-editor>LANÇAR RESULTADOS</button>
           </div>
         </div>
-        <div class="cover-art" aria-hidden="true">
-          <div class="cover-owl"><svg class="owl"><use href="#owl-mark"/></svg></div>
+        <div class="cover-art">
+          <div class="cover-owl" aria-hidden="true"><svg class="owl"><use href="#owl-mark"/></svg></div>
+          <div class="cover-faces" id="post-faces"></div>
           <div class="cover-badge"><span id="post-matches">0</span>PARTIDAS</div>
           <div class="cover-badge second"><span id="post-players">0</span>JOGADORES</div>
         </div>
@@ -269,6 +274,8 @@
       </div>
     </section>
   </main>
+  <button class="nav-arrow prev" data-prev aria-label="Cena anterior">‹</button>
+  <button class="nav-arrow next" data-next aria-label="Próxima cena">›</button>
   <footer class="hud" id="hud">
     <div class="hud-left"><span id="scene-label">CAPA</span><span class="hud-chapter" id="chapter-label">PRÉ-CORUJÃO</span></div>
     <div class="hud-dots" id="dots"></div>
@@ -277,10 +284,33 @@
       <span class="kbd">C</span><span>câmera</span>
       <span class="kbd">H</span><span>limpo</span>
       <span class="kbd">E</span><span>resultados</span>
+      <button class="hud-help" id="btn-help-hud" aria-label="Ver todos os atalhos">?</button>
     </div>
   </footer>
 </div>
 <div id="toast" class="toast"></div>
+<div id="help" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="help-title">
+  <div class="modal-card help-card">
+    <header class="modal-head">
+      <div><span class="eyebrow">ATALHOS</span><h3 id="help-title">Como navegar</h3></div>
+      <button class="icon-btn" id="btn-close-help" aria-label="Fechar">×</button>
+    </header>
+    <div class="help-grid">
+      <div class="help-item"><span class="kbd">→</span><span class="kbd">↓</span><span class="kbd">Espaço</span><p>Próxima cena</p></div>
+      <div class="help-item"><span class="kbd">←</span><span class="kbd">↑</span><p>Cena anterior</p></div>
+      <div class="help-item"><span class="kbd">Home</span><span class="kbd">End</span><p>Primeira / última cena</p></div>
+      <div class="help-item"><span class="kbd">C</span><p>Reservar área da câmera</p></div>
+      <div class="help-item"><span class="kbd">H</span><p>Modo limpo para o OBS</p></div>
+      <div class="help-item"><span class="kbd">E</span><p>Lançar resultados</p></div>
+      <div class="help-item"><span class="kbd">F</span><p>Tela cheia</p></div>
+      <div class="help-item"><span class="kbd">Z</span><p>Reduzir zoom da cena</p></div>
+      <div class="help-item"><span class="kbd">?</span><p>Abrir esta ajuda</p></div>
+      <div class="help-item"><span class="kbd">Esc</span><p>Fechar janelas</p></div>
+      <div class="help-item"><span class="mouse-mark">CLIQUE</span><p>Virar a carta do jogador na capa</p></div>
+      <div class="help-item"><span class="mouse-mark">LATERAIS</span><p>Setas de navegação nas bordas</p></div>
+    </div>
+  </div>
+</div>
 <div id="editor" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="editor-title">
   <div class="modal-card editor-card">
     <header class="modal-head">
@@ -326,6 +356,6 @@
     </div>
   </div>
 </div>
-<script type="module" src="js/main.js"></script>
+<script type="module" src="js/main.js?v=5"></script>
 </body>
 </html>

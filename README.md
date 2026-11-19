@@ -18,7 +18,7 @@ Ou:
 python serve.py
 ```
 
-A página abre em `http://localhost:8080`. Os arquivos são servidos localmente, então o app funciona offline depois da primeira carga.
+A página abre em `http://localhost:8080`. Se a porta estiver ocupada, o servidor usa a próxima livre e informa o endereço no terminal. Os arquivos são servidos localmente, então o app funciona offline depois da primeira carga.
 
 ## Atalhos
 
@@ -32,6 +32,7 @@ A página abre em `http://localhost:8080`. Os arquivos são servidos localmente,
 | `E` | Modo edição de resultados |
 | `F` | Tela cheia |
 | `Z` | Reduzir zoom da cena |
+| `?` | Abrir a ajuda de atalhos |
 | `Esc` | Fechar modal |
 
 Parâmetros de URL úteis para o OBS:
@@ -60,7 +61,7 @@ Os resultados ficam salvos no `localStorage` do navegador. Para usar em outro co
 - `data/history/players-2025.json`: snapshot do elenco de 2025, usado na cena de evolução.
 - `data/results.json`: resultados exportados. Vem vazio por padrão.
 
-Para atualizar o elenco, substitua as fotos em `assets/fotos/<id>.webp` e ajuste `data/players.json` e `data/roster.csv`. Os emblemas de elo ficam em `assets/elos`. As fotos e o elenco da edição anterior ficam preservados em `assets/fotos/2025` e `data/history/players-2025.json`, e também na tag `dados-2025` do Git.
+Para atualizar o elenco, substitua as fotos em `assets/fotos/<id>.webp` e ajuste `data/players.json` e `data/roster.csv`. Os emblemas de elo ficam em `assets/elos`, os ícones das rotas em `assets/rotas` e os ícones dos campeões em `assets/campeoes`. As fotos e o elenco da edição anterior ficam preservados em `assets/fotos/2025` e `data/history/players-2025.json`, e também na tag `dados-2025` do Git.
 
 ## Pontuação
 
