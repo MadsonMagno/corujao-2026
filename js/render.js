@@ -216,21 +216,23 @@ function renderInsights() {
          ${imgTag(top, "hero-photo")}
          <img class="hero-emblem" src="${emblemOf(top)}" alt="">
        </div>
-       <div class="hero-copy">
-         <span class="hero-name">${escapeHtml(top.nome)}</span>
-         <div class="hero-number">${formatNumber(top.mmr)}</div>
-         <div class="hero-tags">
-           ${roleChip(top)}
-           <span class="hero-elo">${escapeHtml(eloLabel(top))}</span>
+       <div class="hero-right">
+         <div class="hero-copy">
+           <span class="hero-name">${escapeHtml(top.nome)}</span>
+           <div class="hero-number">${formatNumber(top.mmr)}</div>
+           <div class="hero-tags">
+             ${roleChip(top)}
+             <span class="hero-elo">${escapeHtml(eloLabel(top))}</span>
+           </div>
+           <span class="hero-sub">${mainOf(top) ? escapeHtml(mainOf(top).nome) : "—"} - ${winrateLabel(top)} WR - NÍVEL ${formatNumber(top.nivel)}</span>
+           <div class="hero-champs">${champIcons(top, 3)}</div>
          </div>
-         <span class="hero-sub">${mainOf(top) ? escapeHtml(mainOf(top).nome) : "—"} - ${winrateLabel(top)} WR - NÍVEL ${formatNumber(top.nivel)}</span>
-         <div class="hero-champs">${champIcons(top, 3)}</div>
+         <div class="hero-mini">
+           <div><span>MÉDIA DO ELENCO</span><strong>${formatNumber(media)}</strong></div>
+           <div><span>MENOR MMR</span><strong>${formatNumber(low.mmr)}</strong></div>
+           <div><span>MAIOR NÍVEL</span><strong>${formatNumber(bestLevel.nivel)}</strong></div>
+         </div>
        </div>
-     </div>
-     <div class="hero-mini">
-       <div><span>MÉDIA DO ELENCO</span><strong>${formatNumber(media)}</strong></div>
-       <div><span>MENOR MMR</span><strong>${formatNumber(low.mmr)}</strong></div>
-       <div><span>MAIOR NÍVEL</span><strong>${formatNumber(bestLevel.nivel)}</strong></div>
      </div>`,
   );
 
