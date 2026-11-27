@@ -3,6 +3,8 @@ export const state = {
   previous: [],
   edition: null,
   history: null,
+  pos: null,
+  midia: null,
   results: { partidas: [] },
   teams: null,
   scene: "capa",
@@ -98,6 +100,10 @@ export function tierSlug(tier) {
 export function playerByName(name) {
   const target = String(name || "").toLowerCase();
   return state.players.find((player) => player.nome.toLowerCase() === target) || null;
+}
+
+export function playerById(id) {
+  return state.players.find((player) => player.id === id) || null;
 }
 
 export function photoOf(player) {
@@ -247,17 +253,21 @@ export async function fetchJson(path) {
 }
 
 export async function loadData() {
-  const [players, previous, edition, history, results] = await Promise.all([
+  const [players, previous, edition, history, pos, midia, results] = await Promise.all([
     fetchJson("data/players.json"),
     fetchJson("data/history/players-2025.json").catch(() => []),
     fetchJson("data/edition.json"),
     fetchJson("data/history-2025.json"),
+    fetchJson("data/pos-2026.json").catch(() => null),
+    fetchJson("data/midia-2026.json").catch(() => null),
     fetchJson("data/results.json").catch(() => ({ partidas: [] })),
   ]);
   state.players = players;
   state.previous = previous;
   state.edition = edition;
   state.history = history;
+  state.pos = pos;
+  state.midia = midia;
   state.results = loadResults() || (results && Array.isArray(results.partidas) ? results : { partidas: [] });
   state.results.partidas = state.results.partidas.map((match) => computeMatch(match));
 }

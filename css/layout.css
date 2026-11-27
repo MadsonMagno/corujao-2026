@@ -236,6 +236,51 @@
   flex-wrap: wrap;
 }
 
+.cover-shortcuts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: clamp(10px, 1.1vw, 18px);
+  margin-top: clamp(14px, 1.3vw, 22px);
+  font-size: clamp(9px, 0.66vw, 12px);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--dim);
+}
+
+.cover-shortcuts > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.cover-shortcuts .kbd {
+  font-size: clamp(8px, 0.6vw, 11px);
+}
+
+.shortcut-help {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 9px;
+  border-radius: 6px;
+  border: 1px solid var(--line-strong);
+  background: rgba(4, 7, 13, 0.45);
+  color: var(--gold);
+  font: inherit;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: border-color 0.2s, color 0.2s;
+}
+
+.shortcut-help:hover {
+  border-color: var(--gold);
+  color: var(--gold-light);
+}
+
 .hint {
   color: var(--dim);
   font-size: clamp(10px, 0.7vw, 14px);
@@ -851,6 +896,38 @@ body.camera-safe .draft-wrap {
 
 body.camera-safe .roster-grid {
   gap: clamp(8px, 0.7vw, 14px);
+}
+
+body.camera-safe .format-grid {
+  gap: clamp(6px, 1vh, 12px);
+}
+
+body.camera-safe .format-card {
+  padding: clamp(8px, 1.2vh, 14px);
+  gap: clamp(3px, 0.5vh, 6px);
+}
+
+body.camera-safe .format-card h3 {
+  font-size: clamp(14px, 2vh, 20px);
+}
+
+body.camera-safe .format-card .format-note {
+  font-size: clamp(8px, 1.1vh, 11px);
+}
+
+body.camera-safe .rule {
+  padding: clamp(3px, 0.4vh, 6px) 8px;
+  font-size: clamp(8px, 1.1vh, 11px);
+}
+
+body.camera-safe .rule strong {
+  font-size: clamp(12px, 1.6vh, 18px);
+}
+
+body.camera-safe .formula {
+  padding: clamp(5px, 0.8vh, 8px) 10px;
+  font-size: clamp(8px, 1.1vh, 11px);
+  line-height: 1.4;
 }
 
 body.clean .topbar,

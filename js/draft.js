@@ -37,20 +37,55 @@ function totalMmr(team) {
   return team.reduce((sum, player) => sum + (Number(player.mmr) || 0), 0);
 }
 
-function chooseTeam(teamA, teamB, player) {
-  const options = [];
-  if (teamA.length < TEAM_SIZE) options.push("a");
-  if (teamB.length < TEAM_SIZE) options.push("b");
-  if (!options.length) return null;
-  if (options.length === 1) return options[0];
-  const roleA = teamA.filter((item) => item.rota === player.rota).length;
-  const roleB = teamB.filter((item) => item.rota === player.rota).length;
-  if (roleA !== roleB) return roleA < roleB ? "a" : "b";
-  if (teamA.length !== teamB.length) return teamA.length < teamB.length ? "a" : "b";
-  const mmrA = totalMmr(teamA);
-  const mmrB = totalMmr(teamB);
-  if (Math.abs(mmrA - mmrB) < 1) return Math.random() < 0.5 ? "a" : "b";
-  return mmrA <= mmrB ? "a" : "b";
+function violatesSeparation(team, player) {
+  const name = (player.nome || "").toLowerCase();
+  if (name === "arthur") {
+    return team.some((p) => (p.nome || "").toLowerCase() === "rodolfo");
+  }
+  if (name === "rodolfo") {
+    return team.some((p) => (p.nome || "").toLowerCase() === "arthur");
+  }
+  return false;
+}
+
+function roleFits(team, player) {
+  return (
+    team.length < TEAM_SIZE &&
+    !team.some((item) => item.rota === player.rota) &&
+    !violatesSeparation(team, player)
+  );
+}
+
+function attemptDraft(pool, capA, capB, anchor, anchorTeam) {
+  const teamA = [capA];
+  const teamB = [capB];
+  const targetTeam = anchorTeam === "a" ? teamA : teamB;
+  if (!roleFits(targetTeam, anchor)) return null;
+  targetTeam.push(anchor);
+  const rest = shuffled(pool.filter((player) => player !== anchor));
+  for (const player of rest) {
+    const options = [];
+    if (roleFits(teamA, player)) options.push("a");
+    if (roleFits(teamB, player)) options.push("b");
+    if (!options.length) return null;
+    let target;
+    if (options.length === 1) {
+      target = options[0];
+    } else {
+      const mmrA = totalMmr(teamA);
+      const mmrB = totalMmr(teamB);
+      const diffA = Math.abs(mmrA + (Number(player.mmr) || 0) - mmrB);
+      const diffB = Math.abs(mmrA - mmrB - (Number(player.mmr) || 0));
+      if (Math.random() < 0.3 || diffA === diffB) {
+        target = Math.random() < 0.5 ? "a" : "b";
+      } else {
+        target = diffA < diffB ? "a" : "b";
+      }
+    }
+    (target === "a" ? teamA : teamB).push(player);
+  }
+  if (teamA.length !== TEAM_SIZE || teamB.length !== TEAM_SIZE) return null;
+  return { teamA, teamB, imbalance: Math.abs(totalMmr(teamA) - totalMmr(teamB)) };
 }
 
 function sortTeam(team) {
@@ -60,29 +95,65 @@ function sortTeam(team) {
 export function generateDraft(players) {
   const roster = players.filter((player) => !player.inativo);
   const captains = pickCaptains(roster);
-  const teamA = [];
-  const teamB = [];
+  const capA = captains[0];
+  const capB = captains[1];
   const pool = roster.filter((player) => !captains.includes(player));
+  const anchor = [...pool].sort(byMmr)[0] || null;
+  const rodolfoTeam =
+    (capA.nome || "").toLowerCase() === "rodolfo"
+      ? "a"
+      : (capB.nome || "").toLowerCase() === "rodolfo"
+        ? "b"
+        : null;
+  let anchorTeam = "a";
+  if (rodolfoTeam === "a") {
+    anchorTeam = "b";
+  } else if (rodolfoTeam === "b") {
+    anchorTeam = "a";
+  } else {
+    const weakCaptain = Number(capA.mmr) <= Number(capB.mmr) ? capA : capB;
+    anchorTeam = weakCaptain === capA ? "a" : "b";
+  }
 
-  if (captains[0]) teamA.push(captains[0]);
-  if (captains[1]) teamB.push(captains[1]);
-
-  const roles = [...ROLES];
-  for (const role of roles) {
-    const candidates = shuffled(pool.filter((player) => player.rota === role)).sort(byMmr);
-    for (const player of candidates) {
-      if (teamA.includes(player) || teamB.includes(player)) continue;
-      const target = chooseTeam(teamA, teamB, player);
-      if (target === "a") teamA.push(player);
-      if (target === "b") teamB.push(player);
+  const attempts = [];
+  if (anchor) {
+    for (let index = 0; index < 500; index += 1) {
+      const attempt = attemptDraft(pool, capA, capB, anchor, anchorTeam);
+      if (attempt) attempts.push(attempt);
     }
   }
 
-  const remaining = shuffled(roster.filter((player) => !teamA.includes(player) && !teamB.includes(player))).sort(byMmr);
-  for (const player of remaining) {
-    const target = chooseTeam(teamA, teamB, player);
-    if (target === "a") teamA.push(player);
-    if (target === "b") teamB.push(player);
+  let chosen = null;
+  if (attempts.length) {
+    attempts.sort((a, b) => a.imbalance - b.imbalance);
+    const floor = attempts[0].imbalance;
+    const candidates = [];
+    const seen = new Set();
+    for (const attempt of attempts) {
+      if (attempt.imbalance > floor + 220) break;
+      const key = attempt.teamA
+        .map((player) => player.id)
+        .sort()
+        .join("|");
+      if (seen.has(key)) continue;
+      seen.add(key);
+      candidates.push(attempt);
+    }
+    chosen = candidates[Math.floor(Math.random() * candidates.length)];
+  }
+
+  const teamA = chosen ? chosen.teamA : [capA];
+  const teamB = chosen ? chosen.teamB : [capB];
+  if (!chosen) {
+    const rest = shuffled(pool).sort(byMmr);
+    for (const player of rest) {
+      const options = [];
+      if (roleFits(teamA, player)) options.push("a");
+      if (roleFits(teamB, player)) options.push("b");
+      if (!options.length) continue;
+      const target = options.length === 1 ? options[0] : teamA.length <= teamB.length ? "a" : "b";
+      (target === "a" ? teamA : teamB).push(player);
+    }
   }
 
   const swap = Math.random() < 0.5;

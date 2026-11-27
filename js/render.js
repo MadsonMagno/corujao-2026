@@ -14,6 +14,7 @@ import {
   emblemOf,
   mainOf,
   playerByName,
+  playerById,
   buildRanking,
   uniquePlayers,
 } from "./store.js";
@@ -37,15 +38,50 @@ function imgTag(player, className) {
   return `<img class="${className}" src="${escapeHtml(source)}" alt="${alt}" loading="lazy" onerror="this.src='${AVATAR}'">`;
 }
 
+
+function previousByName(name) {
+  const target = String(name || "").toLowerCase();
+  return (state.previous || []).find((player) => player.nome.toLowerCase() === target) || null;
+}
+
+function previousAccountFor(player) {
+  const nick = String(player.nick || "").toLowerCase();
+  const oldNick = String(player.nickAnterior || "").toLowerCase();
+  return (
+    (state.previous || []).find((old) => {
+      const other = String(old.nick || "").toLowerCase();
+      return Boolean(other) && (other === nick || other === oldNick);
+    }) || null
+  );
+}
+
+function historyPlayerName(name) {
+  const old = (state.previous || []).find((p) => p.nome.toLowerCase() === String(name || "").toLowerCase());
+  if (old) {
+    const reused = state.players.some(
+      (player) => player.nome.toLowerCase() === old.nome.toLowerCase() && previousAccountFor(player) !== old,
+    );
+    if (reused && old.nick) {
+      return `${old.nome} (${old.nick.split("#")[0]})`;
+    }
+  }
+  return name;
+}
+
+function absentMark(name) {
+  const old = (state.previous || []).find((p) => p.nome.toLowerCase() === String(name || "").toLowerCase());
+  if (old) {
+    const isReturning = state.players.some((player) => previousAccountFor(player) === old);
+    return isReturning ? "" : '<em class="absent-mark">FORA DE 2026</em>';
+  }
+  const current = playerByName(name);
+  return current ? "" : '<em class="absent-mark">FORA DE 2026</em>';
+}
+
 function memberPhoto(name, className) {
   const player = previousByName(name);
   if (!player) return `<img class="${className}" src="${AVATAR}" alt="">`;
   return `<img class="${className}" src="assets/fotos/2025/${player.id}.webp" alt="${escapeHtml(name)}" loading="lazy" onerror="this.src='${AVATAR}'">`;
-}
-
-function absentMark(name) {
-  const current = playerByName(name);
-  return current ? "" : '<em class="absent-mark">FORA DE 2026</em>';
 }
 
 function eloLabel(player) {
@@ -450,17 +486,23 @@ function renderPredictions() {
   );
 }
 
-function podiumMarkup(items) {
+function podiumMarkup(items, isHistory = false) {
   const order = [items[1], items[0], items[2]];
   const places = ["2º", "1º", "3º"];
   return order
     .map((item, index) => {
       if (!item) return "";
+      const player = playerByName(item.nome);
+      const photoHtml = isHistory
+        ? memberPhoto(item.nome, "podium-photo")
+        : imgTag(player || item, "podium-photo");
+      const nameLabel = isHistory ? historyPlayerName(item.nome) : item.nome;
+      const absentHtml = isHistory ? absentMark(item.nome) : "";
       return `<div class="podium-item ${index === 1 ? "first" : ""}">
-        ${memberPhoto(item.nome, "podium-photo")}
+        ${photoHtml}
         <span class="podium-place">${places[index]}</span>
-        <span class="podium-name">${escapeHtml(item.nome)}</span>
-        ${absentMark(item.nome)}
+        <span class="podium-name">${escapeHtml(nameLabel)}</span>
+        ${absentHtml}
         <span class="podium-points">${formatNumber(item.pontos)} PTS</span>
       </div>`;
     })
@@ -480,7 +522,7 @@ function renderNostalgia() {
        ${memberPhoto(history.campeao, "champ-photo")}
        <div class="champ-copy">
          <span class="eyebrow">O TRONO TEM DONO</span>
-         <h3>${escapeHtml(history.campeao)}</h3>
+         <h3>${escapeHtml(historyPlayerName(history.campeao))}</h3>
          <span class="champ-elo">${escapeHtml(championOld ? eloLabel(championOld) : "Campeão 2025")}</span>
          <p>Campeão da edição passada com ${formatPct(champion.winrate)} de aproveitamento.</p>
          <div class="champ-points">
@@ -501,12 +543,12 @@ function renderNostalgia() {
        <div><span>MVPS DO CAMPEÃO</span><strong>${formatNumber(champion.mvps)}</strong></div>
        <div><span>MAIOR SCORE</span><strong>${formatDecimal(history.recordes.maiorScore.melhorScore, 1)}</strong></div>
        <div><span>MAIS KILLS</span><strong>${formatNumber(history.recordes.maisKills.kills)}</strong></div>
-       <div><span>BAGRE</span><strong>${escapeHtml(bagre.nome)}</strong></div>
+       <div><span>BAGRE</span><strong>${escapeHtml(historyPlayerName(bagre.nome))}</strong></div>
      </div>
-     <p class="format-note">${escapeHtml(champion.nome)} varreu a edição. ${escapeHtml(bagre.nome)} terminou com ${formatNumber(bagre.bagres)} bagres e ${formatNumber(bagre.pontos)} pontos.</p>`,
+     <p class="format-note">${escapeHtml(historyPlayerName(champion.nome))} varreu a edição. ${escapeHtml(historyPlayerName(bagre.nome))} terminou com ${formatNumber(bagre.bagres)} bagres e ${formatNumber(bagre.pontos)} pontos.</p>`,
   );
 
-  setHtml("podium-2025", `<div class="panel-title">PÓDIO 2025<span>TOP 3</span></div><div class="podium">${podiumMarkup(history.podio)}</div>`);
+  setHtml("podium-2025", `<div class="panel-title">PÓDIO 2025<span>TOP 3</span></div><div class="podium">${podiumMarkup(history.podio, true)}</div>`);
 
   const entries = history.classificacao.map((item, index) => ({ item, pos: index + 1 }));
   const hallEntries = entries.slice(0, 5);
@@ -514,7 +556,7 @@ function renderNostalgia() {
     .map(
       ({ item, pos }) => `<tr>
         <td><span class="pos ${pos === 1 ? "gold" : pos === 2 ? "silver" : pos === 3 ? "bronze" : ""}">${pos}</span></td>
-        <td class="name"><span class="table-player">${memberPhoto(item.nome, "table-photo")}${escapeHtml(item.nome)}${absentMark(item.nome)}</span></td>
+        <td class="name"><span class="table-player">${memberPhoto(item.nome, "table-photo")}${escapeHtml(historyPlayerName(item.nome))}${absentMark(item.nome)}</span></td>
         <td class="points">${formatNumber(item.pontos)}</td>
         <td>${item.jogos}</td>
         <td>${item.vitorias}</td>
@@ -534,10 +576,6 @@ function renderNostalgia() {
   );
 }
 
-function previousByName(name) {
-  const target = String(name || "").toLowerCase();
-  return (state.previous || []).find((player) => player.nome.toLowerCase() === target) || null;
-}
 
 function deltaChip(delta) {
   if (delta === null) return '<span class="evo-delta new">NOVO</span>';
@@ -559,12 +597,19 @@ function renderEvolution() {
     return;
   }
   const entries = state.players.map((player) => {
-    const old = previousByName(player.nome);
+    const old = previousAccountFor(player);
     return { player, old, delta: old ? Math.round((player.mmr - old.mmr) * 10) / 10 : null };
   });
   const returning = entries.filter((entry) => entry.old).sort((a, b) => b.delta - a.delta);
   const newcomers = entries.filter((entry) => !entry.old);
-  const left = previous.filter((old) => !state.players.some((player) => player.nome.toLowerCase() === old.nome.toLowerCase()));
+  const left = previous.filter((old) => !state.players.some((player) => previousAccountFor(player) === old));
+  const leftTags = left
+    .map((old) => {
+      const reused = state.players.some((player) => player.nome.toLowerCase() === old.nome.toLowerCase());
+      const label = reused && old.nick ? `${old.nome} (${old.nick.split("#")[0]})` : old.nome;
+      return `<span class="chip red">SAIU · ${escapeHtml(label)}</span>`;
+    })
+    .join("");
   const mediaOld = previous.reduce((sum, player) => sum + (Number(player.mmr) || 0), 0) / previous.length;
   const mediaNew = state.players.reduce((sum, player) => sum + (Number(player.mmr) || 0), 0) / Math.max(1, state.players.length);
   const high = returning[0];
@@ -581,7 +626,7 @@ function renderEvolution() {
      </div>
      <div class="evo-tags">
        ${newcomers.map((entry) => `<span class="chip cyan">ESTREIA · ${escapeHtml(entry.player.nome)}</span>`).join("")}
-       ${left.map((player) => `<span class="chip red">SAIU · ${escapeHtml(player.nome)}</span>`).join("")}
+       ${leftTags}
      </div>
      <p class="format-note">Comparação entre o snapshot de 2025 e o elenco de 2026. ${returning.length} jogadores repetem a edição.</p>`,
   );
@@ -642,7 +687,7 @@ function renderFormat() {
         <div class="rule negative"><span>Bagre da partida</span><strong>${rules.bagre}</strong></div>
       </div>
     </div>
-    <div class="format-card">
+    <div class="format-card plain">
       <span class="eyebrow">PERFORMANCE</span>
       <h3>Nota do jogo</h3>
       <div class="formula"><b>K</b> × ${rules.score.kill} + <b>A</b> × ${rules.score.assist} + <b>D</b> × ${rules.score.death}<br>
@@ -726,17 +771,381 @@ function numberCard(label, value, player) {
   return `<div class="number-card" data-tier="${escapeHtml(player.tier || "UNRANKED")}"><span class="label">${label}</span><span class="value">${value}</span><span class="who">${escapeHtml(player.nome)}</span><img class="number-emblem" src="${emblemOf(player)}" alt="">${imgTag(player, "number-photo")}</div>`;
 }
 
-function bestBy(list, metric) {
+function bestBy(list, metric, tie = "skill") {
+  const isBagre = tie === "bagre";
   return [...list].sort((a, b) => {
     const diff = metric(b) - metric(a);
     if (diff !== 0) return diff;
-    if (a.pontos !== b.pontos) return a.pontos - b.pontos;
-    if (a.kda !== b.kda) return a.kda - b.kda;
+    const pointsDiff = isBagre ? a.pontos - b.pontos : b.pontos - a.pontos;
+    if (pointsDiff !== 0) return pointsDiff;
+    const kdaDiff = isBagre ? a.kda - b.kda : b.kda - a.kda;
+    if (kdaDiff !== 0) return kdaDiff;
+    const winsDiff = isBagre ? a.vitorias - b.vitorias : b.vitorias - a.vitorias;
+    if (winsDiff !== 0) return winsDiff;
+    const scoreDiff = isBagre ? a.scoreTotal - b.scoreTotal : b.scoreTotal - a.scoreTotal;
+    if (scoreDiff !== 0) return scoreDiff;
     return a.nome.localeCompare(b.nome);
   })[0];
 }
 
+function posEntry(id) {
+  return state.pos ? state.pos.jogadores.find((item) => item.id === id) || null : null;
+}
+
+function posPlayer(id) {
+  const entry = posEntry(id);
+  return playerById(id) || (entry ? playerByName(entry.nome) : null);
+}
+
+function officialPodium(entries) {
+  const order = [entries[1], entries[0], entries[2]].filter(Boolean);
+  return `<div class="podium">${order
+    .map((entry) => {
+      const player = posPlayer(entry.id);
+      const place = entry.rank === 1 ? "1º" : entry.rank === 2 ? "2º" : "3º";
+      return `<div class="podium-item ${entry.rank === 1 ? "first" : ""}">
+        ${imgTag(player, "podium-photo")}
+        <span class="podium-place">${place}</span>
+        <span class="podium-name">${escapeHtml(entry.nome)}</span>
+        <span class="podium-points">${formatDecimal(entry.eficiencia, 2)} EFIC.</span>
+      </div>`;
+    })
+    .join("")}</div>`;
+}
+
+function officialSeriesCard(serie, games) {
+  const side = serie.vencedor === "Rodolfo" ? "azul" : "vermelho";
+  const played = serie.jogos.map((id) => games.find((item) => item.id === id)).filter(Boolean);
+  const kills = played.reduce(
+    (acc, game) => ({ azul: acc.azul + game.abates.azul, vermelho: acc.vermelho + game.abates.vermelho }),
+    { azul: 0, vermelho: 0 },
+  );
+  const gold = played.reduce(
+    (acc, game) => ({ azul: acc.azul + game.ouro.azul, vermelho: acc.vermelho + game.ouro.vermelho }),
+    { azul: 0, vermelho: 0 },
+  );
+  const towers = played.reduce(
+    (acc, game) => ({ azul: acc.azul + game.torres.azul, vermelho: acc.vermelho + game.torres.vermelho }),
+    { azul: 0, vermelho: 0 },
+  );
+  const chips = serie.jogos
+    .map((id) => {
+      const game = games.find((item) => item.id === id);
+      if (!game) return "";
+      const label = game.tecnica ? `${game.id.toUpperCase()}*` : game.id.toUpperCase();
+      const stateClass = game.resultado === "V" ? "win" : "loss";
+      const title = game.tecnica ? ` title="${escapeHtml(game.nota)}"` : "";
+      return `<span class="series-game ${stateClass}${game.tecnica ? " tech" : ""}"${title}><b>${label}</b>${game.resultado}</span>`;
+    })
+    .join("");
+  const highlights = played
+    .flatMap((game) => game.destaques.map((text) => ({ game: game.id.toUpperCase(), text })))
+    .slice(0, 3)
+    .map((item) => `<em><b>${item.game}</b>${escapeHtml(item.text)}</em>`)
+    .join("");
+  return `<article class="series-card ${side}">
+    <header>
+      <span>${escapeHtml(serie.nome)}</span>
+      <strong>${escapeHtml(serie.placar)}</strong>
+    </header>
+    <div class="series-duel"><span class="blue">Rodolfo</span><em>×</em><span class="red">Arthur</span></div>
+    <p class="series-winner">Vencedor: <strong>${escapeHtml(serie.vencedor)}</strong></p>
+    <div class="series-games">${chips}</div>
+    <div class="series-stats">
+      <div><span>ABATES</span><strong class="blue">${kills.azul}</strong><em>–</em><strong class="red">${kills.vermelho}</strong></div>
+      <div><span>TORRES</span><strong class="blue">${towers.azul}</strong><em>–</em><strong class="red">${towers.vermelho}</strong></div>
+      <div><span>OURO</span><strong class="blue">${formatCompact(gold.azul)}</strong><em>–</em><strong class="red">${formatCompact(gold.vermelho)}</strong></div>
+    </div>
+    <div class="series-highlights"><span>DESTAQUES</span>${highlights}</div>
+    <p class="series-note">${escapeHtml(serie.resumo)}</p>
+  </article>`;
+}
+
+function gameResultChip(game) {
+  const win = game.resultado === "V";
+  return `<span class="game-result ${win ? "win" : "loss"}${game.tecnica ? " tech" : ""}"${game.tecnica ? ` title="${escapeHtml(game.nota)}"` : ""}>${win ? "VITÓRIA" : "DERROTA"}${game.tecnica ? "*" : ""}</span>`;
+}
+
+function officialGamesTable(pos) {
+  const rows = pos.jogos
+    .map(
+      (game) => `<tr>
+        <td class="name">${game.id.toUpperCase()}</td>
+        <td>S${game.serie}</td>
+        <td>${escapeHtml(game.duracao)}</td>
+        <td>${gameResultChip(game)}</td>
+        <td><span class="game-score blue">${game.abates.azul}</span>–<span class="game-score red">${game.abates.vermelho}</span></td>
+        <td>${game.torres.azul}–${game.torres.vermelho}</td>
+        <td>${formatCompact(game.ouro.azul)}–${formatCompact(game.ouro.vermelho)}</td>
+        <td class="game-highlight">${escapeHtml(game.destaques.join(" · "))}</td>
+      </tr>`,
+    )
+    .join("");
+  return `<div class="panel-title">PLACAR DOS JOGOS<span>AZUL × VERMELHO</span></div>
+    <div class="scroll-x"><table class="data-table games-table">
+      <thead><tr><th>JOGO</th><th>SÉRIE</th><th>DURAÇÃO</th><th>RESULTADO</th><th>ABATES</th><th>TORRES</th><th>OURO</th><th>DESTAQUE</th></tr></thead>
+      <tbody>${rows}</tbody>
+    </table></div>
+    <p class="format-note">* p9: o cliente registrou derrota no encerramento automático da lanhouse, mas o Azul venceu por KDA após bater no Nexus aos 18 minutos.</p>`;
+}
+
+function officialRanking(pos) {
+  const entries = [...pos.jogadores].sort((a, b) => a.rank - b.rank);
+  const rows = entries
+    .map(
+      (entry) => `<tr class="${entry.rank === 1 ? "is-champion" : ""}">
+        <td><span class="pos ${entry.rank === 1 ? "gold" : entry.rank === 2 ? "silver" : entry.rank === 3 ? "bronze" : ""}">${entry.rank}</span></td>
+        <td class="name">${escapeHtml(entry.nome)}</td>
+        <td><span class="team-tag ${entry.time === "Azul" ? "blue" : "red"}">${escapeHtml(entry.time)}</span></td>
+        <td>${entry.kills}/${entry.deaths}/${entry.assists}</td>
+        <td>${formatDecimal(entry.kda, 2)}</td>
+        <td>${formatDecimal(entry.participacao, 1)}%</td>
+        <td class="points">${formatDecimal(entry.eficiencia, 2)}</td>
+        <td>${formatCompact(entry.dano)}</td>
+      </tr>`,
+    )
+    .join("");
+  return `<div class="panel-title">RANKING DE EFICIÊNCIA<span>${entries.length} JOGADORES</span></div>
+    <div class="scroll-x"><table class="data-table">
+      <thead><tr><th>#</th><th>JOGADOR</th><th>TIME</th><th>K/D/A</th><th>KDA</th><th>PART.</th><th>EFIC.</th><th>DANO</th></tr></thead>
+      <tbody>${rows}</tbody>
+    </table></div>
+    <p class="format-note">Eficiência = (abates + assistências) ÷ mortes. Fonte: Rift Review 2026.</p>`;
+}
+
+function officialHighlights(pos) {
+  const items = pos.premios.positivos
+    .map((premio, index) => {
+      const entry = posEntry(premio.id);
+      return `<div class="award-row">
+        <span class="pos">${index + 1}</span>
+        <div class="award-row-main"><strong>${escapeHtml(entry ? entry.nome : premio.id)}</strong><span>${escapeHtml(premio.titulo)}</span></div>
+        <small>${escapeHtml(premio.detalhe)}</small>
+      </div>`;
+    })
+    .join("");
+  return `<div class="panel-title">DEZ PRÊMIOS, DEZ MOTIVOS<span>RIFT REVIEW</span></div>
+    <div class="awards-grid">${items}</div>`;
+}
+
+function officialProvocation(pos) {
+  const provocacao = pos.provocacao;
+  const champion = provocacao.vencedor === "rodolfo" ? "vitoriaRodolfo" : provocacao.vencedor === "arthur" ? "vitoriaArthur" : "empate";
+  const variant = provocacao.variantes[champion] || provocacao.variantes.vitoriaRodolfo;
+  const faces = ["rodolfo", "arthur"].map((id) => {
+    const entry = posEntry(id);
+    const player = posPlayer(id);
+    const side = entry.time === "Azul" ? "azul" : "vermelho";
+    return `<div class="provoca-face ${side}">
+      <div class="provoca-photo">${imgTag(player, "provoca-img")}<img class="provoca-emblem" src="${emblemOf(player)}" alt=""></div>
+      <span class="provoca-role">${escapeHtml(entry.time.toUpperCase())} · CAPITÃO</span>
+      <strong>${escapeHtml(entry.nome)}</strong>
+      <span class="provoca-elo">${escapeHtml(eloLabel(player))}</span>
+    </div>`;
+  });
+  const anti = pos.premios.anti
+    .slice(0, 3)
+    .map((premio) => {
+      const entry = posEntry(premio.id);
+      return `<span class="provoca-anti"><b>${escapeHtml(entry ? entry.nome : premio.id)}</b>${escapeHtml(premio.titulo)}</span>`;
+    })
+    .join("");
+  return `<div class="provoca-stage">
+      ${faces[0]}
+      <div class="provoca-score">
+        <span>PLACAR FINAL</span>
+        <strong>${pos.final.azul}<em>×</em>${pos.final.vermelho}</strong>
+        <small>SÉRIES ${pos.final.seriesAzul}–${pos.final.seriesVermelho}</small>
+      </div>
+      ${faces[1]}
+    </div>
+    <div class="provoca-copy">
+      <span class="eyebrow">PROVOCAÇÃO PÓS-JOGO</span>
+      <h2>${escapeHtml(variant.titulo)}</h2>
+      <p class="provoca-line">${escapeHtml(variant.linha)}</p>
+      <div class="provoca-p9"><span>O CASO DA P9</span><p>${escapeHtml(provocacao.p9)}</p></div>
+      <p class="provoca-footer">${escapeHtml(variant.rodape)}</p>
+      <div class="provoca-anti">${anti}</div>
+    </div>`;
+}
+
+function renderOfficialPost(pos) {
+  const entries = [...pos.jogadores].sort((a, b) => a.rank - b.rank);
+  const champion = entries[0];
+  const championPlayer = posPlayer(champion.id);
+  const bagre = entries.find((entry) => entry.id === pos.premios.bagre) || entries[entries.length - 1];
+  const bagrePlayer = posPlayer(bagre.id);
+  const topKills = [...entries].sort((a, b) => b.kills - a.kills)[0];
+  const topDamage = [...entries].sort((a, b) => b.dano - a.dano)[0];
+  const topAssists = [...entries].sort((a, b) => b.assists - a.assists)[0];
+  const topFarm = [...entries].sort((a, b) => b.farm - a.farm)[0];
+  const topVision = [...entries].sort((a, b) => (Number(b.visao) || 0) - (Number(a.visao) || 0))[0];
+  const topDpm = [...entries].sort((a, b) => b.dpm - a.dpm)[0];
+
+  setText("post-matches", formatNumber(pos.evento.partidas));
+  setText("post-players", formatNumber(pos.evento.jogadores));
+  setHtml("post-faces", entries.slice(0, 3).map((entry) => posPlayer(entry.id)).filter(Boolean).map((player) => coverFace(player)).join(""));
+  setHtml(
+    "post-cover-meta",
+    `<div class="meta-item"><span>PLACAR FINAL</span><strong>AZUL ${pos.final.azul} × ${pos.final.vermelho} VERMELHO</strong></div>
+     <div class="meta-item"><span>CAMPEÃO</span><strong>${escapeHtml(pos.final.campeao.toUpperCase())}</strong></div>
+     <div class="meta-item"><span>SÉRIES</span><strong>${pos.final.seriesAzul}–${pos.final.seriesVermelho}</strong></div>`,
+  );
+
+  const empty = document.getElementById("post-empty");
+  const grid = document.querySelector("#pos-classificacao .post-grid");
+  if (empty) empty.classList.add("hidden");
+  if (grid) grid.classList.remove("hidden");
+
+  setHtml(
+    "post-series-summary",
+    `<div class="series-scoreboard">
+      <div class="series-side azul"><span>AZUL · RODOLFO</span><strong>${pos.final.azul}</strong><em>JOGOS</em></div>
+      <div class="series-center"><span>SÉRIES</span><strong>${pos.final.seriesAzul}–${pos.final.seriesVermelho}</strong><em>4 SÉRIES MD3</em></div>
+      <div class="series-side vermelho"><span>VERMELHO · ARTHUR</span><strong>${pos.final.vermelho}</strong><em>JOGOS</em></div>
+    </div>`,
+  );
+  setHtml("post-series", pos.series.map((serie) => officialSeriesCard(serie, pos.jogos)).join(""));
+
+  setHtml(
+    "post-games-facts",
+    `<span class="game-fact"><b>${pos.jogos.length}</b> jogos</span>
+     <span class="game-fact"><b>${pos.final.azul}–${pos.final.vermelho}</b> no agregado</span>
+     <span class="game-fact"><b>100</b> abates na p3</span>
+     <span class="game-fact"><b>p9</b> decidida por KDA</span>`,
+  );
+  setHtml("post-games", officialGamesTable(pos));
+
+  setHtml("post-ranking", officialRanking(pos));
+  setHtml(
+    "post-podium",
+    `<div class="panel-title">PÓDIO DE EFICIÊNCIA<span>TOP 3</span></div>
+     ${officialPodium(entries.slice(0, 3))}
+     <div class="curiosity-list">
+       <div class="curiosity">${imgTag(championPlayer, "curiosity-photo")}<div><span>MVP SUPREMO</span><strong>${escapeHtml(champion.nome)}</strong></div><em>${formatDecimal(champion.eficiencia, 2)}</em></div>
+       <div class="curiosity">${imgTag(bagrePlayer, "curiosity-photo")}<div><span>BAGRE SUPREMO</span><strong>${escapeHtml(bagre.nome)}</strong></div><em>${formatNumber(bagre.deaths)}</em></div>
+       <div class="curiosity">${imgTag(posPlayer(topDamage.id), "curiosity-photo")}<div><span>MAIOR DANO</span><strong>${escapeHtml(topDamage.nome)}</strong></div><em>${formatCompact(topDamage.dano)}</em></div>
+     </div>
+     <div class="hero-mini">
+       <div><span>MAIS ABATES</span><strong>${escapeHtml(topKills.nome)}</strong></div>
+       <div><span>MAIS ASSISTÊNCIAS</span><strong>${escapeHtml(topAssists.nome)}</strong></div>
+       <div><span>MAIS VISÃO</span><strong>${escapeHtml(topVision.nome)}</strong></div>
+     </div>`,
+  );
+
+  setHtml(
+    "post-mvp",
+    awardMarkup(
+      "mvp",
+      championPlayer,
+      `<div class="award-stat"><span>KDA</span><strong>${formatDecimal(champion.kda, 2)}</strong></div>
+       <div class="award-stat"><span>DANO</span><strong>${formatCompact(champion.dano)}</strong></div>
+       <div class="award-stat"><span>DPM</span><strong>${formatNumber(champion.dpm)}</strong></div>
+       <div class="award-stat"><span>FARM</span><strong>${formatNumber(champion.farm)}</strong></div>
+       <div class="award-stat"><span>MORTES</span><strong>${formatNumber(champion.deaths)}</strong></div>`,
+      `${champion.kills}/${champion.deaths}/${champion.assists}, ${formatDecimal(champion.kda, 2)} de KDA, ${formatNumber(champion.dano)} de dano e ${formatNumber(champion.dpm)} de DPM. O Corujão tem dono.`,
+    ),
+  );
+
+  setHtml(
+    "post-bagre",
+    awardMarkup(
+      "bagre",
+      bagrePlayer,
+      `<div class="award-stat"><span>KDA</span><strong>${formatDecimal(bagre.kda, 2)}</strong></div>
+       <div class="award-stat"><span>MORTES</span><strong>${formatNumber(bagre.deaths)}</strong></div>
+       <div class="award-stat"><span>EFIC.</span><strong>${formatDecimal(bagre.eficiencia, 2)}</strong></div>
+       <div class="award-stat"><span>DANO</span><strong>${formatCompact(bagre.dano)}</strong></div>
+       <div class="award-stat"><span>JOGOS</span><strong>${formatNumber(bagre.jogos)}</strong></div>`,
+      `${bagre.kills}/${bagre.deaths}/${bagre.assists}, ${formatDecimal(bagre.kda, 2)} de KDA e ${formatNumber(bagre.deaths)} mortes. A coroa que ninguém quer tem dono.`,
+    ),
+  );
+
+  setHtml(
+    "post-numbers",
+    numberCard("MAIS ABATES", formatNumber(topKills.kills), posPlayer(topKills.id)) +
+      numberCard("MAIS DANO", formatCompact(topDamage.dano), posPlayer(topDamage.id)) +
+      numberCard("MAIS ASSISTÊNCIAS", formatNumber(topAssists.assists), posPlayer(topAssists.id)) +
+      numberCard("MAIS FARM", formatNumber(topFarm.farm), posPlayer(topFarm.id)) +
+      numberCard("MAIS VISÃO", formatNumber(topVision.visao), posPlayer(topVision.id)) +
+      numberCard("MAIOR DPM", formatNumber(topDpm.dpm), posPlayer(topDpm.id)),
+  );
+  setHtml("post-highlights", officialHighlights(pos));
+  setHtml("post-provoca", officialProvocation(pos));
+
+  setHtml(
+    "post-recap",
+    `<div class="panel-title">RECAP DA EDIÇÃO<span>2026</span></div>
+     <div class="recap-layout">
+       <div class="recap-main">
+         <div class="recap-champ" data-tier="${escapeHtml(championPlayer.tier || "UNRANKED")}">
+           <div class="recap-photo-wrap">
+             ${imgTag(championPlayer, "recap-photo")}
+             <img class="recap-emblem" src="${emblemOf(championPlayer)}" alt="">
+           </div>
+           <div class="recap-id">
+             <span class="eyebrow">CAMPEÃO 2026</span>
+             <strong>${escapeHtml(champion.nome)}</strong>
+             <span class="recap-elo">${escapeHtml(eloLabel(championPlayer))}</span>
+           </div>
+         </div>
+         <h3>${escapeHtml(champion.nome)} é o campeão do Corujão 2026.</h3>
+         <p>Foram ${pos.evento.partidas} jogos e ${pos.evento.jogadores} jogadores. O Azul de Rodolfo venceu o Vermelho de Arthur por ${pos.final.azul}–${pos.final.vermelho}, com as séries empatadas em ${pos.final.seriesAzul}–${pos.final.seriesVermelho}. LadyGaga terminou com ${formatDecimal(champion.eficiencia, 2)} de eficiência, ${formatNumber(champion.dano)} de dano e ${formatNumber(champion.deaths)} mortes; Naja Maconheira levou o bagre com ${formatNumber(bagre.deaths)} mortes.</p>
+         <div class="recap-highlights">
+           <span class="chip">${formatNumber(pos.times.azul.abates)} abates do Azul</span>
+           <span class="chip cyan">${formatCompact(pos.times.azul.dano)} de dano</span>
+           <span class="chip">${formatNumber(topAssists.assists)} assistências de ${escapeHtml(topAssists.nome)}</span>
+           <span class="chip red">${formatNumber(bagre.deaths)} mortes de ${escapeHtml(bagre.nome)}</span>
+         </div>
+       </div>
+       <aside class="recap-side">
+         <div class="recap-stat"><span>JOGOS</span><strong>${formatNumber(champion.jogos)}</strong></div>
+         <div class="recap-stat"><span>VITÓRIAS</span><strong>${formatNumber(champion.vitorias)}</strong></div>
+         <div class="recap-stat"><span>KDA</span><strong>${formatDecimal(champion.kda, 2)}</strong></div>
+         <div class="recap-stat"><span>EFICIÊNCIA</span><strong>${formatDecimal(champion.eficiencia, 2)}</strong></div>
+         <div class="recap-stat wide"><span>DANO A CAMPEÕES</span><strong>${formatCompact(champion.dano)}</strong></div>
+       </aside>
+     </div>`,
+  );
+}
+
+function mediaDuration(seconds) {
+  const total = Math.max(0, Math.round(Number(seconds) || 0));
+  return `${Math.floor(total / 60)}:${String(total % 60).padStart(2, "0")}`;
+}
+
+function mediaCard(item, index) {
+  const isVideo = item.tipo === "video";
+  const source = isVideo ? item.poster || item.src : item.src;
+  return `<button class="media-card ${isVideo ? "video" : "photo"}" data-media-index="${index}" aria-label="${escapeHtml(item.titulo)}">
+    <img src="${escapeHtml(source)}" alt="${escapeHtml(item.titulo)}" loading="lazy" onerror="this.src='${AVATAR}'">
+    <span class="media-card-badge">${isVideo ? `▶ ${mediaDuration(item.duracao)}` : "AMPLIAR"}</span>
+    <span class="media-card-copy"><strong>${escapeHtml(item.titulo)}</strong><em>${escapeHtml(item.legenda || "")}</em></span>
+  </button>`;
+}
+
+function renderMedia() {
+  const midia = state.midia;
+  if (!midia || !Array.isArray(midia.itens)) return;
+  const photos = midia.itens.map((item, index) => ({ item, index })).filter(({ item }) => item.tipo === "foto");
+  const videos = midia.itens.map((item, index) => ({ item, index })).filter(({ item }) => item.tipo === "video");
+  setText("post-media-photo-count", `${photos.length} REGISTROS`);
+  setText("post-media-video-count", `${videos.length} CLIPES`);
+  setHtml(
+    "post-media-summary",
+    `<span class="game-fact"><b>${photos.length}</b> fotos</span>
+     <span class="game-fact"><b>${videos.length}</b> vídeos</span>
+     <span class="game-fact"><b>${Math.round(videos.reduce((acc, { item }) => acc + (Number(item.duracao) || 0), 0))}s</b> de resenha</span>`,
+  );
+  setHtml("post-media-photos", photos.map(({ item, index }) => mediaCard(item, index)).join(""));
+  setHtml("post-media-videos", videos.map(({ item, index }) => mediaCard(item, index)).join(""));
+}
+
 function renderPost() {
+  if (state.pos) {
+    renderOfficialPost(state.pos);
+    return;
+  }
   const matches = state.results.partidas;
   const ranking = buildRanking(matches);
   const played = ranking.filter((item) => item.jogos > 0);
@@ -776,7 +1185,7 @@ function renderPost() {
   const topKdaPlayer = playerByName(topKda.nome) || topKda;
   const topMvp = bestBy(played, (item) => item.mvps);
   const topWins = bestBy(played, (item) => item.vitorias);
-  const topBagres = bestBy(played, (item) => item.bagres);
+  const topBagres = bestBy(played, (item) => item.bagres, "bagre");
 
   setHtml(
     "post-podium",
@@ -906,6 +1315,7 @@ export function renderAll() {
   renderEvolution();
   renderFormat();
   renderPost();
+  renderMedia();
 }
 
 export function renderDraftScenes() {

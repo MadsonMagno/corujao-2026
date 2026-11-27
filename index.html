@@ -6,9 +6,9 @@
 <title>Corujão Analytics 2026</title>
 <link rel="icon" href="assets/branding/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="assets/fonts/fonts.css">
-<link rel="stylesheet" href="css/tokens.css?v=9">
-<link rel="stylesheet" href="css/layout.css?v=9">
-<link rel="stylesheet" href="css/components.css?v=9">
+<link rel="stylesheet" href="css/tokens.css?v=16">
+<link rel="stylesheet" href="css/layout.css?v=16">
+<link rel="stylesheet" href="css/components.css?v=16">
 </head>
 <body>
 <svg class="sprite" aria-hidden="true">
@@ -58,6 +58,13 @@
           <div class="cover-actions">
             <button class="btn primary" data-next>COMEÇAR A ANÁLISE</button>
             <span class="hint">ou use as setas do teclado</span>
+          </div>
+          <div class="cover-shortcuts" aria-label="Atalhos de teclado">
+            <span><span class="kbd">←</span><span class="kbd">→</span>navegar</span>
+            <span><span class="kbd">C</span>câmera</span>
+            <span><span class="kbd">H</span>limpo</span>
+            <span><span class="kbd">E</span>resultados</span>
+            <button class="shortcut-help" id="btn-help-cover"><span class="kbd">?</span>todos os atalhos</button>
           </div>
         </div>
         <div class="cover-art">
@@ -208,8 +215,10 @@
           <span class="eyebrow">ANÁLISE PÓS-JOGO · EDIÇÃO 2026</span>
           <h1 class="cover-title">A NOITE<br><span>ACABOU.</span></h1>
           <p class="cover-sub">Resultados, classificação, MVP e o bagre da noite.</p>
+          <div class="cover-meta post-cover-meta" id="post-cover-meta"></div>
           <div class="cover-actions">
             <button class="btn primary" data-jump="pos-classificacao">VER RESULTADOS</button>
+            <button class="btn" data-jump="pos-midia">FOTOS E VÍDEOS</button>
             <button class="btn" data-editor>LANÇAR RESULTADOS</button>
           </div>
         </div>
@@ -221,6 +230,32 @@
         </div>
       </div>
     </section>
+    <section class="scene" id="pos-series" data-title="Séries MD3" data-chapter="post">
+      <div class="scene-inner">
+        <div class="scene-head compact">
+          <div>
+            <span class="eyebrow">SÉRIES MD3</span>
+            <h2>Quatro séries. Um troféu.</h2>
+          </div>
+          <p class="lead">Gabriel saiu do posto de capitão, Arthur assumiu o Vermelho e o confronto virou Arthur × Rodolfo.</p>
+        </div>
+        <div class="series-summary" id="post-series-summary"></div>
+        <div class="series-grid" id="post-series"></div>
+      </div>
+    </section>
+    <section class="scene" id="pos-jogos" data-title="Jogo a jogo" data-chapter="post">
+      <div class="scene-inner">
+        <div class="scene-head compact">
+          <div>
+            <span class="eyebrow">JOGO A JOGO</span>
+            <h2>Os nove jogos da noite.</h2>
+          </div>
+          <p class="lead">Abates, torres, ouro e os nomes que carregaram cada partida.</p>
+        </div>
+        <div class="games-facts" id="post-games-facts"></div>
+        <div class="panel wide games-panel" id="post-games"></div>
+      </div>
+    </section>
     <section class="scene" id="pos-classificacao" data-title="Classificação" data-chapter="post">
       <div class="scene-inner">
         <div class="scene-head compact">
@@ -228,7 +263,7 @@
             <span class="eyebrow">CLASSIFICAÇÃO FINAL</span>
             <h2>O rei do Corujão.</h2>
           </div>
-          <p class="lead">Pontos por vitória, MVP e bagre. A noite inteira em uma tabela.</p>
+          <p class="lead">Eficiência, KDA e dano. A noite inteira em uma tabela.</p>
         </div>
         <div class="empty-state hidden" id="post-empty">
           <svg class="owl"><use href="#owl-mark"/></svg>
@@ -261,6 +296,11 @@
         <div class="panel wide" id="post-highlights"></div>
       </div>
     </section>
+    <section class="scene" id="pos-provoca" data-title="Provocação" data-chapter="post">
+      <div class="scene-inner">
+        <div class="provoca-wrap" id="post-provoca"></div>
+      </div>
+    </section>
     <section class="scene" id="pos-recap" data-title="Recap" data-chapter="post">
       <div class="scene-inner">
         <div class="scene-head compact">
@@ -271,6 +311,28 @@
           <p class="lead">O resumo para quem perdeu a live e para quem quer reviver.</p>
         </div>
         <div class="panel recap-panel" id="post-recap"></div>
+      </div>
+    </section>
+    <section class="scene" id="pos-midia" data-title="Fotos e vídeos" data-chapter="post">
+      <div class="scene-inner">
+        <div class="scene-head compact">
+          <div>
+            <span class="eyebrow">GALERIA · 2026</span>
+            <h2>A noite em imagens.</h2>
+          </div>
+          <p class="lead">Fotos e vídeos do Corujão. Clique para ampliar ou dar play.</p>
+        </div>
+        <div class="media-summary" id="post-media-summary"></div>
+        <div class="media-layout">
+          <div class="media-block">
+            <div class="media-block-head"><span>FOTOS</span><em id="post-media-photo-count"></em></div>
+            <div class="media-photo-grid" id="post-media-photos"></div>
+          </div>
+          <div class="media-block">
+            <div class="media-block-head"><span>VÍDEOS</span><em id="post-media-video-count"></em></div>
+            <div class="media-video-grid" id="post-media-videos"></div>
+          </div>
+        </div>
       </div>
     </section>
   </main>
@@ -307,8 +369,23 @@
       <div class="help-item"><span class="kbd">?</span><p>Abrir esta ajuda</p></div>
       <div class="help-item"><span class="kbd">Esc</span><p>Fechar janelas</p></div>
       <div class="help-item"><span class="mouse-mark">CLIQUE</span><p>Virar a carta do jogador na capa</p></div>
+      <div class="help-item"><span class="mouse-mark">PLAY</span><p>Abrir foto ou vídeo na galeria</p></div>
       <div class="help-item"><span class="mouse-mark">LATERAIS</span><p>Setas de navegação nas bordas</p></div>
     </div>
+  </div>
+</div>
+<div id="media-viewer" class="modal media-modal hidden" role="dialog" aria-modal="true" aria-labelledby="media-viewer-title">
+  <div class="media-viewer-card">
+    <header class="media-viewer-head">
+      <div><span class="eyebrow" id="media-viewer-kind">FOTO</span><h3 id="media-viewer-title">Galeria</h3></div>
+      <div class="media-viewer-actions">
+        <button class="icon-btn" id="media-prev" aria-label="Mídia anterior">‹</button>
+        <button class="icon-btn" id="media-next" aria-label="Próxima mídia">›</button>
+        <button class="icon-btn" id="btn-close-media" aria-label="Fechar">×</button>
+      </div>
+    </header>
+    <div class="media-viewer-body" id="media-viewer-body"></div>
+    <p class="media-viewer-caption" id="media-viewer-caption"></p>
   </div>
 </div>
 <div id="editor" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="editor-title">
@@ -356,6 +433,6 @@
     </div>
   </div>
 </div>
-<script type="module" src="js/main.js?v=9"></script>
+<script type="module" src="js/main.js?v=16"></script>
 </body>
 </html>

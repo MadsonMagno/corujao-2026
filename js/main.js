@@ -3,6 +3,7 @@ import { renderAll, rerollDraft } from "./render.js";
 import { generateDraft } from "./draft.js";
 import { initEditor } from "./editor.js";
 import { initScenes } from "./scenes.js";
+import { initGallery } from "./gallery.js";
 
 function showError() {
   const stage = document.getElementById("stage");
@@ -21,6 +22,7 @@ async function boot() {
     renderAll();
     initEditor();
     initScenes();
+    initGallery();
     const draftButton = document.getElementById("btn-draft");
     if (draftButton) {
       draftButton.addEventListener("click", () => {

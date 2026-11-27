@@ -130,7 +130,7 @@ function handleClick(event) {
     flip.setAttribute("aria-expanded", flipped ? "true" : "false");
     return;
   }
-  if (event.target.closest("#btn-help") || event.target.closest("#btn-help-hud")) {
+  if (event.target.closest("#btn-help") || event.target.closest("#btn-help-hud") || event.target.closest("#btn-help-cover")) {
     event.preventDefault();
     toggleHelp(true);
     return;
@@ -217,7 +217,7 @@ export function initScenes() {
   if (cleanButton) cleanButton.addEventListener("click", toggleClean);
   if (fullButton) fullButton.addEventListener("click", toggleFullscreen);
   if (editorButton) editorButton.addEventListener("click", openEditor);
-  const helpButtons = document.querySelectorAll("#btn-help, #btn-help-hud");
+  const helpButtons = document.querySelectorAll("#btn-help, #btn-help-hud, #btn-help-cover");
   helpButtons.forEach((button) => button.addEventListener("click", () => toggleHelp(true)));
   const closeHelp = document.getElementById("btn-close-help");
   if (closeHelp) closeHelp.addEventListener("click", () => toggleHelp(false));

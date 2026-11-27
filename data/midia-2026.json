@@ -1,0 +1,123 @@
+{
+  "titulo": "A noite em imagens",
+  "subtitulo": "Fotos e vídeos do Corujão 2026. Clique para ampliar ou dar play.",
+  "itens": [
+    {
+      "id": "foto-01",
+      "tipo": "foto",
+      "src": "assets/midia/2026/foto-01.jpeg",
+      "titulo": "Bancada em clima de resenha",
+      "legenda": "O grupo reunido entre uma partida e outra.",
+      "largura": 1200,
+      "altura": 1600
+    },
+    {
+      "id": "foto-02",
+      "tipo": "foto",
+      "src": "assets/midia/2026/foto-02.jpeg",
+      "titulo": "O elenco depois da série",
+      "legenda": "Todo mundo junto no encerramento do Corujão.",
+      "largura": 720,
+      "altura": 1280
+    },
+    {
+      "id": "video-01",
+      "tipo": "video",
+      "src": "assets/midia/2026/video-01.mp4",
+      "poster": "assets/midia/2026/video-01.jpg",
+      "titulo": "A resenha começa",
+      "legenda": "Os primeiros minutos da noite.",
+      "duracao": 13.2,
+      "largura": 1024,
+      "altura": 576
+    },
+    {
+      "id": "video-02",
+      "tipo": "video",
+      "src": "assets/midia/2026/video-02.mp4",
+      "poster": "assets/midia/2026/video-02.jpg",
+      "titulo": "Aquecimento na lanhouse",
+      "legenda": "O climinha antes das partidas valendo.",
+      "duracao": 62.9,
+      "largura": 1024,
+      "altura": 576
+    },
+    {
+      "id": "video-03",
+      "tipo": "video",
+      "src": "assets/midia/2026/video-03.mp4",
+      "poster": "assets/midia/2026/video-03.jpg",
+      "titulo": "Concentração total",
+      "legenda": "Fone no ouvido e foco no rift.",
+      "duracao": 14.5,
+      "largura": 478,
+      "altura": 850
+    },
+    {
+      "id": "video-04",
+      "tipo": "video",
+      "src": "assets/midia/2026/video-04.mp4",
+      "poster": "assets/midia/2026/video-04.jpg",
+      "titulo": "Pausa para respirar",
+      "legenda": "A calmaria antes do próximo jogo.",
+      "duracao": 12.7,
+      "largura": 478,
+      "altura": 850
+    },
+    {
+      "id": "video-05",
+      "tipo": "video",
+      "src": "assets/midia/2026/video-05.mp4",
+      "poster": "assets/midia/2026/video-05.jpg",
+      "titulo": "A bancada completa",
+      "legenda": "Cinco cadeiras, cinco jogadores, uma resenha.",
+      "duracao": 12.2,
+      "largura": 478,
+      "altura": 850
+    },
+    {
+      "id": "video-06",
+      "tipo": "video",
+      "src": "assets/midia/2026/video-06.mp4",
+      "poster": "assets/midia/2026/video-06.jpg",
+      "titulo": "Últimos ajustes",
+      "legenda": "Ajuste final antes do próximo confronto.",
+      "duracao": 2.5,
+      "largura": 478,
+      "altura": 850
+    },
+    {
+      "id": "video-07",
+      "tipo": "video",
+      "src": "assets/midia/2026/video-07.mp4",
+      "poster": "assets/midia/2026/video-07.jpg",
+      "titulo": "A resenha não para",
+      "legenda": "O intervalo mais animado da noite.",
+      "duracao": 20.7,
+      "largura": 478,
+      "altura": 850
+    },
+    {
+      "id": "video-08",
+      "tipo": "video",
+      "src": "assets/midia/2026/video-08.mp4",
+      "poster": "assets/midia/2026/video-08.jpg",
+      "titulo": "O time reunido",
+      "legenda": "Todo mundo posando para a posteridade.",
+      "duracao": 17.8,
+      "largura": 464,
+      "altura": 832
+    },
+    {
+      "id": "video-09",
+      "tipo": "video",
+      "src": "assets/midia/2026/video-09.mp4",
+      "poster": "assets/midia/2026/video-09.jpg",
+      "titulo": "Depois do jogo",
+      "legenda": "A lanhouse ainda respirando o Corujão.",
+      "duracao": 13.0,
+      "largura": 478,
+      "altura": 850
+    }
+  ]
+}
